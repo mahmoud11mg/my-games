@@ -1,0 +1,2721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ألعابي</title>
+  <meta name="claude:search"
+    content="صفحة ألعاب بالعربي فيها ثلاث ألعاب (مع لودو وصفحة إعدادات لكل لعبة): الثعبان الكلاسيكية (Snake) بثلاث أوضاع وأصوات، ولعبة السلم والثعبان (Snakes and Ladders) بزهرتين وضد الكمبيوتر أو مع صاحبك. ألوان دافية ومبهجة، وبتشتغل على الموبايل والكمبيوتر.">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap">
+  <style>
+    :root {
+      --paper: #fff1d6;
+      --paper2: #ffd6c0;
+      --ink: #16353b;
+      --b1: #b9e68c;
+      --b2: #a9db7a;
+      --snake: #2f86e8;
+      --tail: #7a5cf0;
+      --head: #0b4bb3;
+      --apple: #e63946;
+      --wall: #7a4f3a;
+      --wall2: #9b6a50;
+      --card: #fffaf0;
+      --muted: #667a76;
+      --accent: #ff9340;
+      --onaccent: #2a1600;
+      --c1: #8fe3a0;
+      --c2: #c3adff;
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root:not([data-theme="light"]) {
+        --paper: #0e1a2a;
+        --paper2: #1d1536;
+        --ink: #e9f2ff;
+        --b1: #17393a;
+        --b2: #133234;
+        --snake: #4de6b4;
+        --tail: #4aa8ff;
+        --head: #c9fff0;
+        --apple: #ff6b7a;
+        --wall: #46597d;
+        --wall2: #5f77a3;
+        --card: #15253a;
+        --muted: #8ba2bb;
+        --accent: #ffb347;
+        --c1: #1f6b4a;
+        --c2: #4b3a8f;
+        color-scheme: dark;
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --paper: #0e1a2a;
+      --paper2: #1d1536;
+      --ink: #e9f2ff;
+      --b1: #17393a;
+      --b2: #133234;
+      --snake: #4de6b4;
+      --tail: #4aa8ff;
+      --head: #c9fff0;
+      --apple: #ff6b7a;
+      --wall: #46597d;
+      --wall2: #5f77a3;
+      --card: #15253a;
+      --muted: #8ba2bb;
+      --accent: #ffb347;
+      --c1: #1f6b4a;
+      --c2: #4b3a8f;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    html {
+      height: 100%;
+      scroll-padding-top: env(safe-area-inset-top, 0px)
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: 'Tajawal', system-ui, sans-serif;
+      background: linear-gradient(160deg, var(--paper), var(--paper2)) fixed
+    }
+
+    main {
+      width: 100%;
+      height: 100%
+    }
+
+    main[hidden] {
+      display: none !important
+    }
+
+    button,
+    .card {
+      font: inherit
+    }
+
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--ink);
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 22px;
+      font-size: 1.05rem;
+      box-shadow: 0 3px 0 var(--ink)
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink)
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    button.main {
+      background: var(--accent);
+      color: var(--onaccent)
+    }
+
+    /* home */
+    #home {
+      overflow: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
+      gap: 22px;
+      padding: 24px 18px
+    }
+
+    #home h1 {
+      font-family: 'Lalezar', 'Tajawal', sans-serif;
+      font-weight: 400;
+      font-size: clamp(3rem, 12vw, 4.6rem);
+      line-height: 1;
+      margin: 0
+    }
+
+    #home p.sub {
+      margin: -12px 0 0;
+      color: var(--muted);
+      font-size: 1.1rem
+    }
+
+    .cards {
+      display: grid;
+      gap: 18px;
+      width: 100%;
+      max-width: 760px;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr))
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 7px 0 var(--ink);
+      transition: transform .12s
+    }
+
+    .card:hover {
+      transform: translateY(-3px)
+    }
+
+    .card:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--ink)
+    }
+
+    .ico {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      border: 2px solid var(--ink)
+    }
+
+    .card h2 {
+      font-family: 'Lalezar', 'Tajawal', sans-serif;
+      font-weight: 400;
+      font-size: 1.9rem;
+      margin: 0;
+      line-height: 1.1
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted)
+    }
+
+    .tag {
+      align-self: flex-start;
+      margin-top: 4px;
+      background: var(--accent);
+      color: var(--onaccent);
+      font-weight: 700;
+      border-radius: 999px;
+      padding: 3px 16px;
+      border: 2px solid var(--ink)
+    }
+
+    .card.soon {
+      opacity: .8
+    }
+
+    /* game */
+    #game {
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px
+    }
+
+    #stage {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center
+    }
+
+    #wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px
+    }
+
+    .bar>* {
+      height: 100%
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 0 14px
+    }
+
+    .stat span {
+      font-size: .8rem;
+      color: var(--muted)
+    }
+
+    .stat b {
+      font-size: 1.1rem;
+      font-variant-numeric: tabular-nums
+    }
+
+    .ib {
+      width: 42px;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+      text-decoration: none;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 0 3px 0 var(--ink);
+      color: var(--ink)
+    }
+
+    #pz {
+      margin-inline-start: auto
+    }
+
+    .board {
+      position: relative;
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      background: var(--b1);
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .22)
+    }
+
+    .board.wrap {
+      border-style: dashed
+    }
+
+    canvas {
+      display: block
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
+      gap: 10px;
+      text-align: center;
+      background: color-mix(in srgb, var(--paper) 90%, transparent);
+      padding: 16px;
+      overflow: auto
+    }
+
+    .overlay[hidden] {
+      display: none
+    }
+
+    .overlay h2 {
+      font-family: 'Lalezar', 'Tajawal', sans-serif;
+      font-weight: 400;
+      font-size: 2.2rem;
+      margin: 0;
+      line-height: 1.1
+    }
+
+    .overlay p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 34ch;
+      font-size: .95rem
+    }
+
+    .seg {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    .seg button,
+    #snd {
+      padding: 6px 14px;
+      font-size: 1rem
+    }
+
+    .seg button[aria-pressed="true"],
+    #snd[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--onaccent)
+    }
+
+    .label {
+      font-weight: 700;
+      font-size: .9rem
+    }
+
+    .pad {
+      flex: none;
+      display: none;
+      grid-template-columns: repeat(3, 60px);
+      grid-template-rows: repeat(2, 48px);
+      gap: 6px;
+      justify-content: center;
+      direction: ltr
+    }
+
+    .pad button {
+      padding: 0;
+      font-size: 1.4rem
+    }
+
+    .up {
+      grid-column: 2;
+      grid-row: 1
+    }
+
+    .left {
+      grid-column: 1;
+      grid-row: 2
+    }
+
+    .down {
+      grid-column: 2;
+      grid-row: 2
+    }
+
+    .right {
+      grid-column: 3;
+      grid-row: 2
+    }
+
+    @media (hover:none),
+    (pointer:coarse) {
+      .pad {
+        display: grid
+      }
+    }
+
+    @media (max-height:520px) {
+      .pad {
+        display: none
+      }
+    }
+
+    #ladders {
+      --bg: #e9f1f5;
+      --c1: #dcebf3;
+      --c2: #c3d9e6;
+      --ink: #1d3445;
+      --muted: #547083;
+      --card: #f6fafc;
+      --wood: #9a6b3d;
+      --me: #2a6fdb;
+      --cpu: #e9822b;
+      color-scheme: light;
+
+    }
+
+    @media (prefers-color-scheme:dark) {
+      #ladders {
+        --bg: #101b23;
+        --c1: #1c2b36;
+        --c2: #16232c;
+        --ink: #dcebf3;
+        --muted: #8aa5b7;
+        --card: #e9f1f5;
+        --wood: #c9955f;
+        --me: #5b9bff;
+        --cpu: #f29a4d;
+        color-scheme: dark;
+      }
+    }
+
+    #ladders {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Tajawal', system-ui, sans-serif
+    }
+
+    #ladders {
+      min-height: 380px;
+      width: 100%;
+      padding: 2px 0;
+      display: grid;
+      gap: 2px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr)
+    }
+
+    #ladders .top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 6px
+    }
+
+    #ladders h1 {
+      font-family: 'Lalezar', 'Tajawal', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.2rem, 4.5vmin, 2rem);
+      line-height: 1.1;
+      margin: 0;
+      margin-inline-end: auto;
+      white-space: nowrap
+    }
+
+    #ladders .chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      color: #1d3445;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 3px 10px;
+      min-width: 0
+    }
+
+    #ladders .res {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 34px
+    }
+
+    #ladders .res .mf {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      background: var(--card);
+      border: 2px solid var(--rc, #1d3445);
+      border-radius: 8px;
+      flex: none
+    }
+
+    #ladders .res b {
+      font-size: 1.4rem;
+      min-width: 1.4ch;
+      text-align: center
+    }
+
+    #ladders .res.dbl .mf {
+      box-shadow: 0 0 0 2px var(--cpu)
+    }
+
+    #ladders .res .rd {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--rc);
+      flex: none
+    }
+
+    @media (max-width:520px) {
+      #ladders h1 {
+        display: none
+      }
+
+      #ladders .chip {
+        margin-inline-end: auto
+      }
+    }
+
+    #ladders .chip i {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #1d3445;
+      flex: none
+    }
+
+    #ladders .chip b {
+      display: block;
+      font-size: clamp(.9rem, 2.6vmin, 1.05rem);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 34vw
+    }
+
+    #ladders .chip span {
+      font-size: clamp(.72rem, 2.1vmin, .85rem);
+      color: #547083;
+      line-height: 1.1
+    }
+
+    #ladders .ib {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--ink);
+      font-size: 1.25rem;
+      flex: none
+    }
+
+    #ladders .stage {
+      container-type: size;
+      min-height: 0;
+      display: grid;
+      place-items: center
+    }
+
+    @media (min-aspect-ratio:1/1) {
+      #ladders {
+        grid-template-columns: minmax(0, 1fr) 150px;
+        grid-template-rows: minmax(0, 1fr);
+        padding: 0
+      }
+
+      #ladders .stage {
+        grid-column: 1;
+        grid-row: 1
+      }
+
+      #ladders .top {
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px
+      }
+
+      #ladders h1 {
+        margin: 0;
+        white-space: normal;
+        text-align: center
+      }
+
+      #ladders .chip b {
+        max-width: none
+      }
+
+      #ladders .ib {
+        width: 100%;
+        height: 42px
+      }
+    }
+
+    #ladders .board {
+      position: relative;
+      flex: none;
+      width: min(100cqw, calc(100cqh*var(--bs, 1)));
+      height: min(100cqw, calc(100cqh*var(--bs, 1)));
+      container-type: size;
+      border: 10px solid var(--frame, #c8975a);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 0 0 2px #6b4423, inset 0 0 0 2px #6b4423, 0 10px 26px rgba(0, 0, 0, .35)
+    }
+
+    #ladders .grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      grid-template-rows: repeat(10, 1fr);
+      width: 100%;
+      height: 100%;
+      direction: ltr
+    }
+
+    #ladders .cell {
+      padding: 2px 3px;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .22), inset 0 0 10px rgba(255, 255, 255, .2);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, .7), 0 0 1px #000;
+      font-size: clamp(8px, 2.3cqw, 15px);
+      color: #fff;
+      font-weight: 800;
+      text-align: left;
+      overflow: hidden
+    }
+
+    #ladders svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none
+    }
+
+    #ladders .tok {
+      transition: transform .22s ease-out
+    }
+
+    #ladders .tok.slow {
+      transition: transform .8s ease-in-out
+    }
+
+    #ladders .dl {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      transition: opacity .35s
+    }
+
+    #ladders .dl.away {
+      opacity: 0
+    }
+
+    #ladders .d {
+      all: unset;
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: var(--s, 24px);
+      height: var(--s, 24px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 0;
+      background: var(--card);
+      border: 2px solid #1d3445;
+      border-radius: 8px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, .28), 0 3px 6px rgba(0, 0, 0, .25);
+      transform: translate(-50%, -50%);
+      direction: ltr;
+      box-sizing: border-box
+    }
+
+    #ladders .d::after {
+      content: '';
+      position: absolute;
+      inset: -16px
+    }
+
+    #ladders .d:not(.off) {
+      pointer-events: auto;
+      cursor: pointer
+    }
+
+    #ladders .d:focus-visible {
+      outline: 3px solid var(--cpu);
+      outline-offset: 3px
+    }
+
+    #ladders .d.ready:not(.off) {
+      animation: pulse 1.2s ease-in-out infinite
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        scale: 1;
+        border-color: #1d3445
+      }
+
+      50% {
+        scale: 1.12;
+        border-color: var(--cpu)
+      }
+    }
+
+    #ladders .pip {
+      visibility: hidden;
+      width: 92%;
+      height: 92%;
+      border-radius: 50%;
+      background: #1d3445;
+      place-self: center
+    }
+
+    #ladders .d[data-v="1"] .pip:nth-child(5),
+    #ladders .d[data-v="2"] .pip:nth-child(1),
+    #ladders .d[data-v="2"] .pip:nth-child(9),
+    #ladders .d[data-v="3"] .pip:nth-child(1),
+    #ladders .d[data-v="3"] .pip:nth-child(5),
+    #ladders .d[data-v="3"] .pip:nth-child(9),
+    #ladders .d[data-v="4"] .pip:nth-child(1),
+    #ladders .d[data-v="4"] .pip:nth-child(3),
+    #ladders .d[data-v="4"] .pip:nth-child(7),
+    #ladders .d[data-v="4"] .pip:nth-child(9),
+    #ladders .d[data-v="5"] .pip:nth-child(odd),
+    #ladders .d[data-v="6"] .pip:nth-child(1),
+    #ladders .d[data-v="6"] .pip:nth-child(3),
+    #ladders .d[data-v="6"] .pip:nth-child(4),
+    #ladders .d[data-v="6"] .pip:nth-child(6),
+    #ladders .d[data-v="6"] .pip:nth-child(7),
+    #ladders .d[data-v="6"] .pip:nth-child(9) {
+      visibility: visible
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+      #ladders .d.ready:not(.off) {
+        animation: none
+      }
+
+      #ladders .tok,
+      #ladders .tok.slow {
+        transition: none
+      }
+    }
+
+    #ladders button {
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--bg);
+      background: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      padding: 10px 22px;
+      font-size: 1.05rem
+    }
+
+    #ladders button:focus-visible {
+      outline: 3px solid var(--cpu);
+      outline-offset: 2px
+    }
+
+    #ladders .toast {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92%;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--bg);
+      text-align: center;
+      font-weight: 700;
+      font-size: clamp(.82rem, 2.3cqw, 1rem);
+      line-height: 1.5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+      bottom: 2.5%
+    }
+
+    #ladders .toast.top {
+      bottom: auto;
+      top: 2.5%
+    }
+
+    #ladders .toast.show {
+      opacity: .95
+    }
+
+    #ladders .win {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      text-align: center;
+      padding: 20px
+    }
+
+    #ladders .win[hidden] {
+      display: none
+    }
+
+    #ladders .win h2 {
+      font-family: 'Lalezar', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.6rem, 9cqw, 2.6rem);
+      margin: 0
+    }
+
+    #ladders .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, .5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px
+    }
+
+    #ladders .modal[hidden] {
+      display: none
+    }
+
+    #ladders .sheet {
+      width: 100%;
+      max-width: 400px;
+      max-height: 100%;
+      overflow: auto;
+      background: var(--bg);
+      border: 3px solid var(--ink);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    #ladders .sh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    #ladders .sh h2 {
+      font-family: 'Lalezar', sans-serif;
+      font-weight: 400;
+      font-size: 1.6rem;
+      margin: 0
+    }
+
+    #ladders .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700
+    }
+
+    #ladders .modes {
+      display: flex;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      overflow: hidden
+    }
+
+    #ladders .modes button {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 6px 12px;
+      font-size: .95rem
+    }
+
+    #ladders .modes button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg)
+    }
+
+    #ladders .sw {
+      width: 54px;
+      height: 30px;
+      padding: 0;
+      border-radius: 15px;
+      background: var(--muted);
+      position: relative;
+      flex: none
+    }
+
+    #ladders .sw::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      inset-inline-start: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg);
+      transition: inset-inline-start .15s
+    }
+
+    #ladders .sw[aria-checked="true"] {
+      background: var(--me)
+    }
+
+    #ladders .sw[aria-checked="true"]::after {
+      inset-inline-start: 26px
+    }
+
+    #ladders label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-weight: 700;
+      font-size: .95rem
+    }
+
+    #ladders input {
+      font: inherit;
+      padding: 8px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--card);
+      color: #1d3445
+    }
+
+    #ladders {
+      height: 100%;
+      overflow: auto
+    }
+
+    #ladders button {
+      box-shadow: none
+    }
+
+    #ladders button:active {
+      transform: none;
+      box-shadow: none
+    }
+
+    #ladders .stage {
+      overflow: auto;
+      place-items: safe center
+    }
+
+    #ladders a.ib {
+      text-decoration: none;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      box-shadow: none
+    }
+
+    .cw {
+      position: relative;
+      display: flex
+    }
+
+    .cw .card {
+      flex: 1
+    }
+
+    .gs {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 12px
+    }
+
+    .adv {
+      display: block;
+      text-align: center;
+      font-weight: 700;
+      color: inherit;
+      padding: 6px
+    }
+
+    canvas {
+      touch-action: none
+    }
+
+    #stage {
+      overflow: auto;
+      align-items: safe center
+    }
+
+    #gset {
+      overflow: auto;
+      padding: 14px
+    }
+
+    #gset .w {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    #gset h1 {
+      font-family: 'Lalezar', 'Tajawal', sans-serif;
+      font-weight: 400;
+      font-size: 2rem;
+      margin: 0
+    }
+
+    #gset h2 {
+      margin: 8px 0 0;
+      font-size: 1.2rem
+    }
+
+    #gset .top2 {
+      display: flex;
+      align-items: center;
+      gap: 8px
+    }
+
+    #gset .top2 h1 {
+      margin-inline-end: auto
+    }
+
+    #gset .fr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-weight: 700
+    }
+
+    #gset .fr input[type=range] {
+      flex: 1;
+      max-width: 50%
+    }
+
+    #gset .fr input[type=color] {
+      width: 52px;
+      height: 32px;
+      padding: 0;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: none
+    }
+
+    #gset .fr input[type=number],
+    #gset select {
+      font: inherit;
+      width: 84px;
+      padding: 4px 6px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink)
+    }
+
+    #gset .er {
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 6px
+    }
+
+    #gset .er>b,
+    #gset .er>button {
+      grid-column: 1/-1
+    }
+
+    #gset .er .fr {
+      border: 0;
+      padding: 2px 4px;
+      background: none
+    }
+
+    #gset .spv {
+      width: 150px;
+      align-self: center;
+      background: #14202e;
+      border-radius: 14px;
+      border: 2px solid var(--ink)
+    }
+
+    #gset .parts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center
+    }
+
+    #gset .part[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--onaccent)
+    }
+
+    #gset .pal {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 8px
+    }
+
+    #gset .ball {
+      width: 100%;
+      aspect-ratio: 1;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, .4);
+      box-shadow: none
+    }
+
+    #gset details.adv2 {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px
+    }
+
+    #gset details.adv2>summary {
+      font-weight: 700;
+      cursor: pointer
+    }
+
+    #gset .pv {
+      width: min(100%, 440px);
+      align-self: center;
+      border: 8px solid #c8975a;
+      border-radius: 10px;
+      background: #fff
+    }
+  </style>
+</head>
+
+<body>
+  <main id="home">
+    <h1>ألعابي</h1>
+    <p class="sub">اختار لعبتك</p>
+    <div class="cards">
+      <div class="cw"><a class="card" href="#snake">
+          <div class="ico" style="background:var(--c1)">🐍</div>
+          <h2>لعبة الثعبان</h2>
+          <p>كُل التفاح العادي والذهبي (×5) والماسي (×10).</p>
+          <span class="tag">العب</span>
+        </a><a class="ib gs" href="#set-snake" aria-label="إعدادات الثعبان">⚙</a></div>
+      <div class="cw"><a class="card" id="sl" href="#ladders">
+          <div class="ico" style="background:var(--c2)">🪜</div>
+          <h2>السلم والثعبان</h2>
+          <p>لوحة خشبية حقيقية، وإنت اللي ترسم الثعابين والسلالم.</p>
+          <span class="tag">العب</span>
+        </a><a class="ib gs" href="#set-ladders" aria-label="إعدادات السلم والثعبان">⚙</a></div>
+      <div class="cw"><a class="card" href="#ludo">
+          <div class="ico" style="background:#ffd6c0">🎲</div>
+          <h2>لودو</h2>
+          <p>من 2 لـ 4 لاعبين، ضد الكمبيوتر أو مع صحابك.</p>
+          <span class="tag">العب</span>
+        </a><a class="ib gs" href="#set-ludo" aria-label="إعدادات لودو">⚙</a></div>
+    </div>
+  </main>
+
+  <main id="game" hidden>
+    <div id="stage">
+      <div id="wrap">
+        <div class="bar">
+          <a class="ib" href="#home" aria-label="الرئيسية">🏠</a>
+          <div class="stat"><span>النتيجة</span><b id="score">0</b></div>
+          <div class="stat"><span>الأعلى</span><b id="best">0</b></div>
+          <button class="ib" id="pz" aria-label="إيقاف مؤقت">⏸</button><a class="ib" id="gear" href="#set-snake"
+            aria-label="الإعدادات">⚙</a>
+        </div>
+        <div class="board" id="board">
+          <canvas id="c" aria-label="لوحة اللعبة"></canvas>
+          <div class="overlay" id="ov">
+            <h2 id="ovT">لعبة الثعبان</h2>
+            <p id="ovP"></p>
+            <button class="main" id="go">ابدأ اللعب</button>
+          </div>
+          <div class="overlay" id="ovS" hidden>
+            <h2>الإعدادات</h2>
+            <span class="label">الوضع</span>
+            <div class="seg" id="seg">
+              <button data-m="free">بلا متاهة</button>
+              <button data-m="maze">متاهة</button>
+              <button data-m="box">صندوق</button>
+            </div>
+            <p id="modeD"></p>
+            <span class="label">الصوت</span>
+            <button id="snd"></button>
+            <span class="label">التحكم</span>
+            <p>الأسهم أو W A S D للتحكم، ومسطرة المسافة للإيقاف. على الموبايل اسحب على اللوحة.</p>
+            <button class="main" id="closeS">تمام</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="pad" aria-label="أزرار التحكم">
+      <button class="up" data-d="U" aria-label="فوق">▲</button>
+      <button class="left" data-d="L" aria-label="يسار">◀</button>
+      <button class="down" data-d="D" aria-label="تحت">▼</button>
+      <button class="right" data-d="R" aria-label="يمين">▶</button>
+    </div>
+  </main>
+  <main id="ladders" hidden>
+    <div class="top">
+      <a class="ib" href="#home" aria-label="الرئيسية" title="الرئيسية">🏠</a>
+      <h1>السلم والثعبان</h1>
+      <div class="chip" id="l_chip"><i id="l_dot" style="background:var(--me)"></i>
+        <div><b id="l_n">إنت</b><span id="l_p">على البداية</span></div>
+      </div>
+      <div class="res" id="l_res" aria-live="polite"></div>
+      <button class="ib" id="l_pz" aria-label="إيقاف مؤقت" title="إيقاف مؤقت">⏸</button><a class="ib" id="l_gear"
+        href="#set-ladders" aria-label="الإعدادات" title="الإعدادات">⚙</a>
+      <button class="ib" id="l_reset" aria-label="ابدأ من الأول" title="ابدأ من الأول">↻</button>
+    </div>
+    <div class="stage">
+      <div class="board" id="l_board">
+        <div class="grid" id="l_grid"></div>
+        <svg viewBox="0 0 100 100" id="l_svg" aria-hidden="true"></svg>
+        <div class="dl" id="l_dl">
+          <div class="d" id="l_d1" role="button" tabindex="0" aria-label="ارمي الزهر"></div>
+          <div class="d" id="l_d2" role="button" tabindex="0" aria-label="ارمي الزهر"></div>
+        </div>
+        <div class="toast" id="l_toast" aria-live="polite"></div>
+        <div class="win" id="l_win" hidden>
+          <h2 id="l_winT"></h2>
+          <button id="l_again">العب تاني</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="l_modal" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="l_stT">
+        <div class="sh">
+          <h2 id="l_stT">الإعدادات</h2><button class="ib" id="l_close" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="row"><span>الأصوات</span><button class="sw" id="l_swSound" role="switch" aria-checked="true"
+            aria-label="الأصوات"></button></div>
+        <div class="row"><span>نوع اللعب</span>
+          <div class="modes" role="group" aria-label="نوع اللعب"><button id="l_mCpu" aria-pressed="true">ضد
+              الكمبيوتر</button><button id="l_m2p" aria-pressed="false">لاعبين</button></div>
+        </div>
+        <div class="row"><span>الدوبل بيدّي دور تاني</span><button class="sw" id="l_swDbl" role="switch"
+            aria-checked="true" aria-label="الدوبل بيدي دور تاني"></button></div>
+        <label><span id="l_l0">اسمك</span><input id="l_in0" maxlength="12" autocomplete="off"></label>
+        <label id="l_lb1"><span>اسم اللاعب التاني</span><input id="l_in1" maxlength="12" autocomplete="off"></label>
+        <button id="l_done">تمام</button>
+      </div>
+    </div>
+  </main>
+  <main id="gset" hidden></main>
+  <main id="ludo" hidden>
+    <div class="top">
+      <h1>لودو</h1>
+      <div class="chip"><i id="ld_dot"></i>
+        <div><b id="ld_n"></b><span id="ld_sub"></span></div>
+      </div>
+      <a class="ib" href="#home" aria-label="الرئيسية" title="الرئيسية">🏠</a><button class="ib" id="ld_pz"
+        aria-label="إيقاف مؤقت" title="إيقاف مؤقت">⏸</button><a class="ib" id="ld_gear" href="#set-ludo"
+        aria-label="الإعدادات" title="الإعدادات">⚙</a>
+      <button class="ib" id="ld_reset" aria-label="ابدأ من الأول" title="ابدأ من الأول">↻</button>
+    </div>
+    <div class="stage">
+      <div class="board" id="ld_board">
+        <svg class="bd" id="ld_svg" viewBox="0 0 15 15" aria-label="لوحة لودو"></svg>
+        <div class="die" id="ld_die" role="button" tabindex="0" aria-label="ارمي الزهر"></div>
+        <div class="toast" id="ld_toast" aria-live="polite"></div>
+        <div class="win" id="ld_win" hidden>
+          <h2 id="ld_winT"></h2><button id="ld_again">العب تاني</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal" id="ld_modal" hidden>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ld_stT">
+        <div class="sh">
+          <h2 id="ld_stT">الإعدادات</h2><button class="ib" id="ld_close" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="row"><span>الأصوات</span><button class="sw" id="ld_swSound" role="switch" aria-checked="true"
+            aria-label="الأصوات"></button></div>
+        <div class="row"><span>نوع اللعب</span>
+          <div class="seg"><button id="ld_mCpu" aria-pressed="true">ضد الكمبيوتر</button><button id="ld_m2p"
+              aria-pressed="false">لاعبين</button></div>
+        </div>
+        <div class="row"><span>عدد اللاعبين</span>
+          <div class="seg" id="ld_cnt"><button data-n="2" aria-pressed="false">2</button><button data-n="3"
+              aria-pressed="false">3</button><button data-n="4" aria-pressed="true">4</button></div>
+        </div>
+        <button id="ld_done">تمام</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    (function () {
+      var GS = window.GS = {};
+      function cp(n) {var r = Math.floor((n - 1) / 10), c = (n - 1) % 10; if (r % 2) c = 9 - c; return [c * 10 + 5, (9 - r) * 10 + 5]}
+      var PAL = [['#2e9e4f', '#f2d03b', '#1a6b34', '#12401f'], ['#c0392b', '#f4b400', '#7d1f15', '#4a0f09'], ['#7b3fe4', '#ff8fd0', '#4b1fa0', '#2a0f60'], ['#1f78d1', '#7fe0ff', '#0b4a8c', '#06284f'], ['#e67e22', '#3a3a3a', '#9a4d0c', '#111111'], ['#16a085', '#e8f8f5', '#0b6654', '#063b30'], ['#d81b60', '#ffe0ec', '#8a0f3b', '#450720'], ['#455a64', '#cfd8dc', '#263238', '#10171a']];
+      function mk(a, b, i) {var p = PAL[i % PAL.length], A = cp(a), B = cp(b), d = Math.hypot(A[0] - B[0], A[1] - B[1]); return {a: a, b: b, hc: p[2], c1: p[0], c2: p[1], tc: p[3], pc: p[3], pat: 'dots', w: 3, amp: 3, waves: Math.max(2, Math.round(d / 14))}}
+      GS.mk = mk;
+      function def(g) {
+        if (g === 'snake') return {scale: 100, mode: 'free', speed: 4, hc: '#0b4bb3', c1: '#2f86e8', c2: '#2f86e8', tc: '#7a5cf0', skin: false, sound: true, b1: '#b9e68c', b2: '#a9db7a', x5: true, p5: 12, x10: true, p10: 5};
+        if (g === 'ludo') return {scale: 100, sound: true, mode: 'cpu', n: '4', dice: '2', bg1: '#dfe9ff', bg2: '#f6f9ff'};
+        return {
+          scale: 100, sound: true, dbl: true, mode: 'cpu', n: '2', n0: '', n1: '', bg: '#e9f1f5', c0: '#e63946', c1: '#ffd23f', c2: '#5cb85c', c3: '#3fa7e8', c4: '#a45ed6', frame: '#c8975a',
+          snakes: [[16, 6], [47, 26], [49, 11], [62, 19], [87, 24], [93, 73], [95, 75], [98, 78]].map(function (x, i) {return mk(x[0], x[1], i)}),
+          ladders: [[2, 38], [4, 14], [9, 31], [21, 42], [28, 84], [51, 67], [71, 91], [80, 100]].map(function (x) {return {a: x[0], b: x[1]}})
+        };
+      }
+      function clean(d) {
+        var seen = {};
+        d.snakes = d.snakes.filter(function (x) {x.a = +x.a; x.b = +x.b; if (!(x.a > x.b && x.b >= 1 && x.a <= 99) || seen[x.a]) return false; seen[x.a] = 1; return true});
+        d.ladders = d.ladders.filter(function (x) {x.a = +x.a; x.b = +x.b; if (!(x.b > x.a && x.a >= 2 && x.b <= 100) || seen[x.a]) return false; seen[x.a] = 1; return true});
+        return d;
+      }
+      GS.raw = function (g) {try {return JSON.parse(localStorage.getItem('gs-' + g) || '{}') || {}} catch (e) {return {}} };
+      GS.get = function (g, keep) {var d = def(g), s = GS.raw(g); for (var k in s) d[k] = s[k]; d.scale = Math.min(120, Math.max(50, +d.scale || 100)); return (g === 'ladders' && !keep) ? clean(d) : d};
+
+      /* ---------- رسم السلالم والثعابين ---------- */
+      GS.art = function (G, W, H, u) {
+        var s = '';
+        function P(n) {var p = cp(n); return [p[0] * W / 100, p[1] * H / 100]}
+        G.ladders.forEach(function (l) {
+          var p = P(l.a), q = P(l.b), dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), ux = dx / len, uy = dy / len, nx = -uy * 1.8 * u, ny = ux * 1.8 * u;
+          [[.6 * u, .9 * u, '#000', 1.3, .22], [0, 0, '#9a6431', 1.3, 1], [0, 0, '#dfae6e', .45, 1]].forEach(function (z) {
+            var ox = z[0], oy = z[1];
+            s += '<g stroke="' + z[2] + '" stroke-linecap="round" opacity="' + z[4] + '"><line x1="' + (p[0] + nx + ox) + '" y1="' + (p[1] + ny + oy) + '" x2="' + (q[0] + nx + ox) + '" y2="' + (q[1] + ny + oy) + '" stroke-width="' + z[3] * u + '"/><line x1="' + (p[0] - nx + ox) + '" y1="' + (p[1] - ny + oy) + '" x2="' + (q[0] - nx + ox) + '" y2="' + (q[1] - ny + oy) + '" stroke-width="' + z[3] * u + '"/>';
+            for (var d = 3 * u; d < len - u; d += 4.2 * u) {var cx = p[0] + ux * d + ox, cy = p[1] + uy * d + oy; s += '<line x1="' + (cx + nx) + '" y1="' + (cy + ny) + '" x2="' + (cx - nx) + '" y2="' + (cy - ny) + '" stroke-width="' + (z[3] * .7 * u) + '"/>'}
+            s += '</g>';
+          });
+        });
+        G.snakes.forEach(function (S) {
+          var p = P(S.a), q = P(S.b), dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy), nx = -dy / len, ny = dx / len, n = 48, pt = [], w = S.w * u, bands = Math.max(8, Math.round(len / (3 * u))), k, t;
+          for (k = 0; k <= n; k++) {t = k / n; var off = Math.sin(t * Math.PI * S.waves) * S.amp * u * (1 - t * .4); pt.push([p[0] + dx * t + nx * off, p[1] + dy * t + ny * off])}
+          function wd(t) {return w * Math.max(.14, 1 - .86 * Math.pow(t, 1.1))}
+          s += '<polyline points="' + pt.map(function (a) {return (a[0] + .6 * u).toFixed(1) + ',' + (a[1] + .9 * u).toFixed(1)}).join(' ') + '" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="' + (w * .8) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+          for (k = 0; k < n; k++) {
+            t = (k + .5) / n; var col = t > .88 ? S.tc : (Math.floor(t * bands) % 2 ? S.c2 : S.c1);
+            s += '<line x1="' + pt[k][0].toFixed(1) + '" y1="' + pt[k][1].toFixed(1) + '" x2="' + pt[k + 1][0].toFixed(1) + '" y2="' + pt[k + 1][1].toFixed(1) + '" stroke="' + col + '" stroke-width="' + wd(t).toFixed(2) + '" stroke-linecap="round"/>'
+          }
+          if (S.pat === 'dots' || S.pat === 'stripes') for (k = 2; k < n - 3; k += 3) {
+            t = k / n; var a = pt[k - 1], b = pt[k + 1], tx = b[0] - a[0], ty = b[1] - a[1], tl = Math.hypot(tx, ty) || 1, m = wd(t);
+            if (S.pat === 'dots') s += '<circle cx="' + pt[k][0].toFixed(1) + '" cy="' + pt[k][1].toFixed(1) + '" r="' + (m * .2).toFixed(2) + '" fill="' + S.pc + '" opacity=".85"/>';
+            else s += '<line x1="' + (pt[k][0] - ty / tl * m * .45).toFixed(1) + '" y1="' + (pt[k][1] + tx / tl * m * .45).toFixed(1) + '" x2="' + (pt[k][0] + ty / tl * m * .45).toFixed(1) + '" y2="' + (pt[k][1] - tx / tl * m * .45).toFixed(1) + '" stroke="' + S.pc + '" stroke-width="' + (.5 * u) + '" stroke-linecap="round"/>';
+          }
+          var hx = pt[0][0] - pt[1][0], hy = pt[0][1] - pt[1][1], hl = Math.hypot(hx, hy) || 1; hx /= hl; hy /= hl;
+          var cx = p[0] + hx * w * .45, cy = p[1] + hy * w * .45, ang = Math.atan2(hy, hx) * 180 / Math.PI, bx = cx + hx * w * .9, by = cy + hy * w * .9, tx2 = bx + hx * w, ty2 = by + hy * w;
+          s += '<g stroke="#d62828" stroke-width="' + (.25 * u) + '" stroke-linecap="round"><line x1="' + bx + '" y1="' + by + '" x2="' + tx2 + '" y2="' + ty2 + '"/><line x1="' + tx2 + '" y1="' + ty2 + '" x2="' + (tx2 + hx * w * .4 - hy * w * .35) + '" y2="' + (ty2 + hy * w * .4 + hx * w * .35) + '"/><line x1="' + tx2 + '" y1="' + ty2 + '" x2="' + (tx2 + hx * w * .4 + hy * w * .35) + '" y2="' + (ty2 + hy * w * .4 - hx * w * .35) + '"/></g>';
+          s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + (w * .95) + '" ry="' + (w * .72) + '" transform="rotate(' + ang + ' ' + cx + ' ' + cy + ')" fill="' + S.hc + '" stroke="#000" stroke-opacity=".35" stroke-width="' + (.3 * u) + '"/>';
+          [-1, 1].forEach(function (g) {
+            var ex = cx + hx * w * .3 - hy * g * w * .42, ey = cy + hy * w * .3 + hx * g * w * .42;
+            s += '<circle cx="' + ex + '" cy="' + ey + '" r="' + (w * .26) + '" fill="#fff"/><circle cx="' + (ex + hx * w * .06) + '" cy="' + (ey + hy * w * .06) + '" r="' + (w * .12) + '" fill="#111"/>'
+          });
+        });
+        return s;
+      };
+
+      /* ---------- صفحة إعدادات لكل لعبة ---------- */
+      var T = {snake: 'إعدادات الثعبان', ladders: 'إعدادات السلم والثعبان', ludo: 'إعدادات لودو'};
+      var SCL = ['scale', 'حجم اللوحة (%)', 'range', 50, 120, 5];
+      var MODE = ['mode', 'نوع اللعب', 'select', [['cpu', 'ضد الكمبيوتر'], ['2p', 'جماعي']]], CNT = ['n', 'عدد اللاعبين', 'select', [['2', '2'], ['3', '3'], ['4', '4']]], SND = ['sound', 'الأصوات', 'check'];
+      var AF = [['c0', 'لون المربعات 1', 'color'], ['c1', 'لون المربعات 2', 'color'], ['c2', 'لون المربعات 3', 'color'], ['c3', 'لون المربعات 4', 'color'], ['c4', 'لون المربعات 5', 'color'], ['frame', 'لون الإطار الخشبي', 'color']];
+      var F = {
+        snake: [SCL, ['speed', 'مستوى السرعة', 'range', 1, 10, 1, 'مستوى '], ['mode', 'نوع الساحة', 'select', [['free', 'بلا متاهة'], ['maze', 'متاهة'], ['box', 'صندوق']]], SND, ['b1', 'لون خلفية اللوحة (1)', 'color'], ['b2', 'لون خلفية اللوحة (2)', 'color'], ['x5', 'تفاح ذهبي ×5', 'check'], ['x10', 'تفاح ماسي ×10', 'check']],
+        ladders: [SCL, MODE, CNT, SND],
+        ludo: [SCL, MODE, CNT, ['dice', 'عدد الزهر', 'select', [['1', 'زهرة واحدة'], ['2', 'زهرتين']]], SND]
+      };
+      var BALLS = ['#e53935', '#ffffff', '#1a237e', '#d32f2f', '#9e9d24', '#8d5524', '#9c27b0', '#2e7d32', '#5c7cfa', '#6a1b9a', '#1e40ff', '#7e57c2', '#fdd835', '#2f4fff', '#3a5bff', '#4527a0', '#ff5722', '#26c6da', '#9fa8b0', '#43a047', '#00e676', '#ef5350', '#e040fb', '#bdbdbd', '#424242', '#ffb300', '#00695c', '#5c6bc0', '#7986cb', '#3949ab', '#b39ddb', '#90a4f4', '#80cbc4', '#81c784', '#fff176', '#ffab76', '#ef9a9a', '#f44336', '#000000', '#ffeb3b'];
+      var PARTS = [['hc', 'الرأس'], ['c1', 'الجسم (لون 1)'], ['c2', 'الجسم (لون 2)'], ['tc', 'الذيل']], part = 'hc';
+      var box, G, cur, raw, dirty = false;
+      function fld(f, v, at) {
+        var k = f[0], t = f[2], x = at || '';
+        return '<label class="fr"><span>' + f[1] + '</span>' + (t === 'color' ? '<input type="color" data-f="' + k + '" ' + x + ' value="' + v + '">' : t === 'check' ? '<input type="checkbox" data-f="' + k + '" ' + x + (v ? ' checked' : '') + '>' : t === 'select' ? '<select data-f="' + k + '" ' + x + '>' + f[3].map(function (o) {return '<option value="' + o[0] + '"' + (String(v) === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'}).join('') + '</select>' : t === 'text' ? '<input type="text" data-f="' + k + '" ' + x + ' maxlength="12" value="' + String(v).replace(/"/g, '&quot;') + '">' : t === 'number' ? '<input type="number" data-f="' + k + '" ' + x + ' min="' + f[3] + '" max="' + f[4] + '" value="' + v + '">' : '<input type="range" data-f="' + k + '" ' + x + ' min="' + f[3] + '" max="' + f[4] + '" step="' + f[5] + '" value="' + v + '"' + (f[6] ? ' data-pre="' + f[6] + '"' : '') + '><b>' + (f[6] || '') + v + '</b>') + '</label>';
+      }
+      function sRow(s, i) {
+        var a = 'data-s="' + i + '"';
+        return '<div class="er"><b>ثعبان ' + (i + 1) + '</b>' + fld(['a', 'رأسه في خانة', 'number', 2, 99], s.a, a) + fld(['b', 'ذيله في خانة', 'number', 1, 98], s.b, a) +
+          fld(['hc', 'لون الرأس', 'color'], s.hc, a) + fld(['c1', 'لون الجسم (1)', 'color'], s.c1, a) + fld(['c2', 'لون الجسم (2)', 'color'], s.c2, a) + fld(['tc', 'لون الذيل', 'color'], s.tc, a) + fld(['pc', 'لون النقش', 'color'], s.pc, a) +
+          '<label class="fr"><span>النقش</span><select data-f="pat" ' + a + '>' + [['dots', 'نقط'], ['stripes', 'خطوط'], ['none', 'بدون']].map(function (o) {return '<option value="' + o[0] + '"' + (s.pat === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'}).join('') + '</select></label>' +
+          fld(['w', 'السُمك', 'range', 1, 6, .5], s.w, a) + fld(['amp', 'التعرّج', 'range', 0, 6, .5], s.amp, a) + fld(['waves', 'عدد الالتفافات', 'range', 1, 10, 1], s.waves, a) +
+          '<button data-act="delS" data-i="' + i + '">حذف الثعبان</button></div>';
+      }
+      function lRow(l, i) {
+        var a = 'data-l="' + i + '"';
+        return '<div class="er"><b>سلم ' + (i + 1) + '</b>' + fld(['a', 'من خانة', 'number', 2, 99], l.a, a) + fld(['b', 'إلى خانة', 'number', 3, 100], l.b, a) + '<button data-act="delL" data-i="' + i + '">حذف السلم</button></div>';
+      }
+      function pv() {
+        var d = clean(JSON.parse(JSON.stringify(cur))), CC = [d.c0, d.c1, d.c2, d.c3, d.c4], s = '', r, c;
+        for (r = 0; r < 10; r++)for (c = 0; c < 10; c++)s += '<rect x="' + c * 10 + '" y="' + r * 10 + '" width="10" height="10" fill="' + CC[(c * 2 + r * 3) % 5] + '" stroke="rgba(0,0,0,.25)" stroke-width=".2"/>';
+        var e = document.getElementById('gpv'); if (e) e.innerHTML = s + GS.art(d, 100, 100, 1);
+      }
+      function save() {try {localStorage.setItem('gs-' + G, JSON.stringify(raw))} catch (e) { } dirty = true}
+      function free(from, step) {var used = {}; cur.snakes.concat(cur.ladders).forEach(function (x) {used[x.a] = 1}); for (var n = from; n > 1 && n < 100; n += step)if (!used[n]) return n; return from}
+      function spv() {
+        var e = document.getElementById('spv'); if (!e) return;
+        var n = 26, s = '', i, pts = [];
+        for (i = 0; i < n; i++)pts.push([60 + Math.sin(i * .45) * 16, 196 - i * 7.4]);
+        for (i = n - 1; i >= 0; i--) {
+          var col = i === 0 ? cur.hc : (i >= n - 2 ? cur.tc : (Math.floor((i - 1) / 2) % 2 ? cur.c2 : cur.c1)), r = i === 0 ? 11 : 9.5 - 4 * i / n;
+          s += '<circle cx="' + pts[i][0].toFixed(1) + '" cy="' + pts[i][1].toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + col + '" stroke="rgba(0,0,0,.35)" stroke-width="1"/>';
+        }
+        var h = pts[0];
+        [-4.5, 4.5].forEach(function (d) {s += '<circle cx="' + (h[0] + d) + '" cy="' + (h[1] - 4) + '" r="3.6" fill="#fff"/><circle cx="' + (h[0] + d) + '" cy="' + (h[1] - 4.8) + '" r="1.6" fill="#111"/>'});
+        e.innerHTML = s;
+      }
+      GS.render = function (g) {
+        box = document.getElementById('gset'); G = g; if (!F[g]) {location.hash = '#home'; return }
+        cur = GS.get(g, true); raw = GS.raw(g);
+        var h = '<div class="w"><div class="top2"><a class="ib" href="#' + g + '" aria-label="رجوع للعبة">↩</a><h1>' + T[g] + '</h1><a class="ib" href="#home" aria-label="الرئيسية">🏠</a></div>';
+        F[g].forEach(function (f) {if (f[0] === 'n' && cur.mode !== '2p') return; h += fld(f, cur[f[0]])});
+        if (g === 'snake') {
+          h += '<h2>شكل الثعبان</h2><svg class="spv" id="spv" viewBox="0 0 120 210" aria-label="معاينة الثعبان"></svg><div class="parts">' + PARTS.map(function (p) {return '<button class="part" data-part="' + p[0] + '" aria-pressed="' + (p[0] === part) + '">' + p[1] + '</button>'}).join('') + '</div><div class="pal">' + BALLS.map(function (c) {return '<button class="ball" data-col="' + c + '" aria-label="' + c + '" style="background:radial-gradient(circle at 35% 30%,#fff9,' + c + ' 55%,#0008)"></button>'}).join('') + '</div><label class="fr"><span>ألوان تانية</span><input type="color" id="skc" value="' + cur[part] + '"></label>';
+        }
+        if (g === 'ladders') {
+          h += '<details class="adv2"><summary>تعديل الثعابين والسلالم وألوان اللوحة (متقدم)</summary>';
+          AF.forEach(function (f) {h += fld(f, cur[f[0]])});
+          h += '<svg class="pv" viewBox="0 0 100 100" id="gpv" aria-label="معاينة اللوحة"></svg><h2>الثعابين</h2>';
+          cur.snakes.forEach(function (s, i) {h += sRow(s, i)});
+          h += '<button data-act="addS">+ ثعبان جديد</button><h2>السلالم</h2>';
+          cur.ladders.forEach(function (l, i) {h += lRow(l, i)});
+          h += '<button data-act="addL">+ سلم جديد</button></details>';
+        }
+        h += '<button data-act="reset">رجّع الإعدادات الأصلية</button></div>';
+        box.innerHTML = h; if (g === 'ladders') pv(); if (g === 'snake') spv();
+        if (!box._b) {box._b = 1; box.addEventListener('input', on); box.addEventListener('change', on); box.addEventListener('click', clk)}
+      };
+      function skin(c) {cur[part] = c; cur.skin = true; raw[part] = c; raw.skin = true; var k = document.getElementById('skc'); if (k) k.value = c; save(); spv()}
+      function on(e) {
+        var el = e.target; if (el.id === 'skc') {skin(el.value); return }
+        var f = el.dataset.f; if (!f) return;
+        var v = el.type === 'checkbox' ? el.checked : (el.type === 'range' || el.type === 'number') ? +el.value : el.value;
+        if (el.dataset.s != null) {cur.snakes[+el.dataset.s][f] = v; raw.snakes = cur.snakes}
+        else if (el.dataset.l != null) {cur.ladders[+el.dataset.l][f] = v; raw.ladders = cur.ladders}
+        else {cur[f] = v; raw[f] = v}
+        if (el.type === 'range' && el.nextSibling && el.nextSibling.tagName === 'B') el.nextSibling.textContent = (el.dataset.pre || '') + v;
+        save(); if (f === 'mode' && !el.dataset.s && !el.dataset.l) {GS.render(G); return }
+        if (G === 'ladders') pv();
+      }
+      function clk(e) {
+        var bl = e.target.closest('.ball'), pt = e.target.closest('.part');
+        if (bl) {skin(bl.dataset.col); return }
+        if (pt) {part = pt.dataset.part; box.querySelectorAll('.part').forEach(function (b) {b.setAttribute('aria-pressed', b === pt)}); document.getElementById('skc').value = cur[part]; return }
+        var b = e.target.closest('button[data-act]'); if (!b) return; var a = b.dataset.act, i = +b.dataset.i;
+        if (a === 'addS') {var x = free(99, -1); cur.snakes.push(mk(x, Math.max(1, x - 25), cur.snakes.length)); raw.snakes = cur.snakes}
+        else if (a === 'addL') {var y = free(3, 1); cur.ladders.push({a: y, b: Math.min(100, y + 20)}); raw.ladders = cur.ladders}
+        else if (a === 'delS') {cur.snakes.splice(i, 1); raw.snakes = cur.snakes}
+        else if (a === 'delL') {cur.ladders.splice(i, 1); raw.ladders = cur.ladders}
+        else if (a === 'reset') {try {localStorage.removeItem('gs-' + G)} catch (er) { } dirty = true; GS.render(G); return }
+        save(); GS.render(G);
+      }
+      var PZ = [];
+      GS.pz = function (btn, host) {
+        var ov = document.createElement('div'); ov.className = 'win'; ov.hidden = true; ov.innerHTML = '<h2>متوقفة</h2><button>كمّل</button>'; host.appendChild(ov);
+        function t() {window.GPAUSE = !window.GPAUSE; btn.textContent = window.GPAUSE ? '\u25b6' : '\u23f8'; ov.hidden = !window.GPAUSE}
+        btn.addEventListener('click', t); ov.querySelector('button').addEventListener('click', t);
+        PZ.push(function () {window.GPAUSE = false; btn.textContent = '\u23f8'; ov.hidden = true});
+      };
+      window.addEventListener('hashchange', function (e) {
+        PZ.forEach(function (f) {f()});
+        if (dirty && (e.oldURL || '').indexOf('#set-') > -1 && location.hash.indexOf('#set-') < 0) {dirty = false; location.reload()}
+      });
+    })();
+
+  </script>
+  <script>
+    (function () {
+      var N = 20, S = 20;
+      var lad = document.getElementById('ladders'), home = document.getElementById('home'), game = document.getElementById('game');
+      var cv = document.getElementById('c'), ctx = cv.getContext('2d'), board = document.getElementById('board');
+      var stage = document.getElementById('stage'), wrap = document.getElementById('wrap'), bar = wrap.querySelector('.bar');
+      var elScore = document.getElementById('score'), elBest = document.getElementById('best');
+      var ov = document.getElementById('ov'), ovT = document.getElementById('ovT'), ovP = document.getElementById('ovP'), go = document.getElementById('go');
+      var ovS = document.getElementById('ovS'), seg = document.getElementById('seg'), snd = document.getElementById('snd'), modeD = document.getElementById('modeD');
+      var V = {U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0]}, OPP = {U: 'D', D: 'U', L: 'R', R: 'L'};
+      var MODES = {
+        free: 'ساحة مفتوحة من غير حيطان. تعدّي من أي ناحية وتطلع من الناحية التانية.',
+        maze: 'حيطان على الأطراف وعوائق جوّه الساحة. خبطة واحدة وتخلص.',
+        box: 'ساحة مقفولة بحيطان من كل ناحية، من غير عوائق جوّه.'
+      };
+      var BARS = [[4, 4, 4, 8], [14, 3, 14, 7], [8, 5, 13, 5], [3, 13, 7, 13], [15, 11, 15, 15], [6, 15, 11, 15], [9, 8, 10, 8], [12, 12, 13, 13]];
+      var cfg = {mode: 'free', sound: true}, walls = [];
+      var GSn = GS.get('snake'), SC = GSn.scale / 100, eaten = 0;
+      (function () {var r = GS.raw('snake'), s = document.documentElement.style; if (r.b1) s.setProperty('--b1', r.b1); if (r.b2) s.setProperty('--b2', r.b2)})();
+      cfg.mode = MODES[GSn.mode] ? GSn.mode : 'free'; cfg.sound = GSn.sound !== false;
+      var prevCells = null, tLast = 0, stepMs = 150, snake = [], dir = 'R', queue = [], apple = {x: 0, y: 0}, score = 0, timer, state = 'idle', best = 0;
+
+      /* السلم والثعبان: لو الرابط لسه "#" نعرض "قريبًا" */
+      var sl = document.getElementById('sl');
+      if (sl.getAttribute('href') === '#') {
+        sl.classList.add('soon'); sl.querySelector('.tag').textContent = 'قريبًا';
+        sl.addEventListener('click', function (e) {e.preventDefault()});
+      }
+
+      /* sound */
+      var AC = null;
+      function actx() {
+        if (!AC) {try {AC = new (window.AudioContext || window.webkitAudioContext)()} catch (e) { } }
+        if (AC && AC.state === 'suspended') AC.resume();
+        return AC;
+      }
+      function tone(f, d, type, v, delay, to) {
+        if (!cfg.sound) return; var a = actx(); if (!a) return;
+        var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+        o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
+        if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+        g.gain.setValueAtTime(v || .07, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d + .02);
+      }
+      var sfx = {
+        eat: function () {tone(660, .08, 'square', .06); tone(990, .1, 'square', .06, .07)},
+        die: function () {tone(320, .55, 'sawtooth', .09, 0, 55)},
+        start: function () {tone(440, .08, 'triangle', .1); tone(660, .12, 'triangle', .1, .08)},
+        record: function () {[523, 659, 784, 1047].forEach(function (f, i) {tone(f, .14, 'triangle', .1, .5 + i * .12)})},
+        on: function () {tone(880, .08, 'triangle', .1)}
+      };
+
+      /* settings + best */
+      function saveCfg() {try {localStorage.setItem('snake-cfg', JSON.stringify(cfg))} catch (e) { } }
+      function loadBest() {best = 0; try {best = parseInt(localStorage.getItem('snake-best-' + cfg.mode), 10) || 0} catch (e) { } elBest.textContent = best}
+      function syncUI() {
+        seg.querySelectorAll('button').forEach(function (b) {b.setAttribute('aria-pressed', b.dataset.m === cfg.mode)});
+        snd.textContent = cfg.sound ? 'شغّال' : 'مقفول'; snd.setAttribute('aria-pressed', cfg.sound);
+        modeD.textContent = MODES[cfg.mode];
+        board.classList.toggle('wrap', cfg.mode === 'free');
+      }
+      function buildWalls() {
+        walls = []; for (var y = 0; y < N; y++) walls.push(new Array(N).fill(false));
+        if (cfg.mode === 'free') return;
+        for (var i = 0; i < N; i++) {walls[0][i] = walls[N - 1][i] = walls[i][0] = walls[i][N - 1] = true}
+        if (cfg.mode === 'maze') BARS.forEach(function (b) {for (var y = b[1]; y <= b[3]; y++)for (var x = b[0]; x <= b[2]; x++)walls[y][x] = true});
+      }
+      function setMode(m) {
+        cfg.mode = m; saveCfg(); buildWalls(); loadBest(); syncUI(); reset(); showIntro();
+      }
+
+      function css(n) {return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+      function rgb(c) {
+        if (c.length === 4) c = '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3];
+        return [parseInt(c.substr(1, 2), 16), parseInt(c.substr(3, 2), 16), parseInt(c.substr(5, 2), 16)];
+      }
+      function mix(a, b, t) {return 'rgb(' + a.map(function (v, i) {return Math.round(v + (b[i] - v) * t)}).join(',') + ')'}
+      function place() {
+        var f;
+        do {f = {x: Math.floor(Math.random() * N), y: Math.floor(Math.random() * N)}}
+        while (walls[f.y][f.x] || snake.some(function (s) {return s.x === f.x && s.y === f.y}));
+        var q = Math.random() * 100, q10 = GSn.x10 ? GSn.p10 : 0; f.v = 1; f.ttl = 0;
+        if (GSn.x10 && q < q10) {f.v = 10; f.ttl = 70} else if (GSn.x5 && q < q10 + GSn.p5) {f.v = 5; f.ttl = 90}
+        apple = f;
+      }
+      function reset() {
+        snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}]; dir = 'R'; queue = []; score = 0; eaten = 0; prevCells = null; elScore.textContent = 0; place(); draw();
+      }
+      function showIntro() {
+        state = 'idle'; clearTimeout(timer);
+        ovT.textContent = 'لعبة الثعبان'; ovP.textContent = MODES[cfg.mode];
+        go.textContent = 'ابدأ اللعب'; ov.hidden = false;
+      }
+      function fit() {
+        var w = stage.clientWidth, h = stage.clientHeight - bar.offsetHeight - 6;
+        var side = Math.min(w, h * SC) - 6;
+        if (side < 80) return;
+        S = Math.max(6, Math.floor(side / N));
+        var px = N * S, dpr = window.devicePixelRatio || 1;
+        cv.width = Math.round(px * dpr); cv.height = Math.round(px * dpr);
+        cv.style.width = px + 'px'; cv.style.height = px + 'px';
+        wrap.style.width = (px + 6) + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
+      }
+      function speed() {var l = Math.min(10, Math.max(1, +GSn.speed || 4)); return Math.max(110 - (l - 1) * 8, 230 - (l - 1) * 17 - eaten * 3)}
+      function start() {
+        reset(); state = 'run'; ov.hidden = true; clearTimeout(timer); sfx.start(); loop();
+      }
+      function loop() {
+        step();
+        if (state === 'run') timer = setTimeout(loop, speed());
+      }
+      function step() {
+        prevCells = snake.map(function (c) {return {x: c.x, y: c.y}});
+        if (queue.length) {var n = queue.shift(); if (n !== OPP[dir]) dir = n}
+        var v = V[dir], h = {x: snake[0].x + v[0], y: snake[0].y + v[1]};
+        if (cfg.mode === 'free') {h.x = (h.x + N) % N; h.y = (h.y + N) % N}
+        var hitSelf = snake.slice(0, -1).some(function (s) {return s.x === h.x && s.y === h.y});
+        if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || walls[h.y][h.x] || hitSelf) {return over()}
+        snake.unshift(h);
+        if (h.x === apple.x && h.y === apple.y) {score += apple.v; eaten++; elScore.textContent = score; place(); sfx.eat()} else {snake.pop(); if (apple.ttl && --apple.ttl <= 0) place()}
+        tLast = performance.now(); stepMs = speed(); draw();
+      }
+      function over() {
+        state = 'over'; draw(); sfx.die();
+        var rec = score > best && score > 0;
+        if (score > best) {best = score; elBest.textContent = best; try {localStorage.setItem('snake-best-' + cfg.mode, best)} catch (e) { } }
+        if (rec) sfx.record();
+        ovT.textContent = 'خلصت اللعبة'; ovP.textContent = 'نتيجتك ' + score + (rec ? ' وده رقم قياسي جديد!' : '') + '. جرّب تاني وهتعدّيها.';
+        go.textContent = 'العب تاني'; ov.hidden = false; go.focus();
+      }
+      function pause() {
+        if (state === 'run') {state = 'pause'; clearTimeout(timer); ovT.textContent = 'متوقفة'; ovP.textContent = 'دوس على الزر أو المسافة عشان تكمل.'; go.textContent = 'كمّل'; ov.hidden = false}
+        else if (state === 'pause') {state = 'run'; ov.hidden = true; loop()}
+      }
+      function rr(x, y, w, h, r) {
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+        ctx.fill();
+      }
+      function draw() {
+        var P = N * S, b1 = css('--b1'), b2 = css('--b2'), x, y;
+        for (y = 0; y < N; y++)for (x = 0; x < N; x++) {ctx.fillStyle = (x + y) % 2 ? b2 : b1; ctx.fillRect(x * S, y * S, S, S)}
+        var w1 = css('--wall'), w2 = css('--wall2');
+        for (y = 0; y < N; y++)for (x = 0; x < N; x++) if (walls[y] && walls[y][x]) {
+          ctx.fillStyle = w1; rr(x * S + .5, y * S + .5, S - 1, S - 1, S * .22);
+          ctx.fillStyle = w2; rr(x * S + S * .14, y * S + S * .12, S * .72, S * .34, S * .14);
+        }
+        var ax = apple.x * S + S / 2, ay = apple.y * S + S / 2;
+        ctx.fillStyle = apple.v === 10 ? '#8e44ff' : apple.v === 5 ? '#ffc400' : css('--apple'); ctx.beginPath(); ctx.arc(ax, ay, S * (apple.v > 1 ? .48 : .38), 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(ax - S * .13, ay - S * .12, S * .09, 0, 7); ctx.fill();
+        ctx.fillStyle = '#3aa655'; ctx.beginPath(); ctx.ellipse(ax + S * .12, ay - S * .48, S * .15, S * .07, -.5, 0, 7); ctx.fill();
+        if (apple.v > 1) {ctx.fillStyle = apple.v === 10 ? '#fff' : '#16353b'; ctx.font = 'bold ' + Math.round(S * .42) + 'px Tajawal,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('\u00d7' + apple.v, ax, ay + S * .04)}
+        var L = snake.length, f = 1, Q = [], i, sx, sy;
+        if (state === 'run' && prevCells) f = Math.min(1, (performance.now() - tLast) / stepMs);
+        for (i = 0; i < L; i++) {
+          var n0 = snake[i], p0 = (state === 'run' && prevCells) ? (prevCells[i] || prevCells[prevCells.length - 1] || n0) : n0;
+          var dx = n0.x - p0.x, dy = n0.y - p0.y, ff = (Math.abs(dx) > 1 || Math.abs(dy) > 1) ? 1 : f;
+          Q.push([(p0.x + dx * ff + .5) * S, (p0.y + dy * ff + .5) * S]);
+        }
+        var ds = S * .18, smp = [[Q[0][0], Q[0][1], 0, 0]], acc = 0, D = 0;
+        for (i = 1; i < L; i++) {
+          var ax2 = Q[i - 1][0], ay2 = Q[i - 1][1], bx2 = Q[i][0], by2 = Q[i][1], sl = Math.hypot(bx2 - ax2, by2 - ay2);
+          if (sl > S * 1.6) {D += S; smp.push([bx2, by2, D, 0]); acc = 0; continue}
+          var ang = Math.atan2(by2 - ay2, bx2 - ax2), ps = ds - acc;
+          while (ps <= sl) {smp.push([ax2 + (bx2 - ax2) * ps / sl, ay2 + (by2 - ay2) * ps / sl, D + ps, ang]); ps += ds}
+          acc = sl - (ps - ds); D += sl;
+        }
+        if (smp[1]) smp[0][3] = smp[1][3];
+        function rad(dd) {var tl = Math.max(0, (dd - (D - S * 5)) / (S * 5)); return S * .44 * (1 - .55 * tl)}
+        var cs = rgb(css('--snake')), ct = rgb(css('--tail'));
+        function col(dd) {if (GSn.skin) return dd > D - S * 1.2 ? GSn.tc : (Math.floor(dd / (S * 1.8)) % 2 ? GSn.c2 : GSn.c1); return mix(cs, ct, Math.min(1, dd / Math.max(D, S * 8)))}
+        var k, sp;
+        ctx.fillStyle = 'rgba(0,0,0,.35)';
+        for (k = smp.length - 1; k >= 0; k--) {sp = smp[k]; ctx.beginPath(); ctx.arc(sp[0], sp[1], rad(sp[2]) + 1.4, 0, 7); ctx.fill()}
+        for (k = smp.length - 1; k >= 0; k--) {sp = smp[k]; ctx.fillStyle = col(sp[2]); ctx.beginPath(); ctx.arc(sp[0], sp[1], rad(sp[2]), 0, 7); ctx.fill()}
+        ctx.fillStyle = 'rgba(255,255,255,.13)';
+        for (k = smp.length - 1; k >= 0; k--) {sp = smp[k]; var rk = rad(sp[2]); ctx.beginPath(); ctx.arc(sp[0] - rk * .2, sp[1] - rk * .28, rk * .55, 0, 7); ctx.fill()}
+        ctx.strokeStyle = 'rgba(0,0,0,.16)'; ctx.lineWidth = 1;
+        for (k = 3; k < smp.length; k += 3) {sp = smp[k]; var tw = rad(sp[2]) * .9, nx2 = -Math.sin(sp[3]) * tw, ny2 = Math.cos(sp[3]) * tw; ctx.beginPath(); ctx.moveTo(sp[0] - nx2, sp[1] - ny2); ctx.lineTo(sp[0] + nx2, sp[1] + ny2); ctx.stroke()}
+        var hv = V[dir], hx = hv[0], hy = hv[1];
+        if (L > 1) {var ddx = Q[0][0] - Q[1][0], ddy = Q[0][1] - Q[1][1], dl = Math.hypot(ddx, ddy); if (dl > .01 && dl < S * 1.6) {hx = ddx / dl; hy = ddy / dl} }
+        var X = Q[0][0], Y = Q[0][1], hr = S * .56;
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(X, Y, hr + 1.4, 0, 7); ctx.fill();
+        ctx.fillStyle = GSn.skin ? GSn.hc : css('--head'); ctx.beginPath(); ctx.arc(X, Y, hr, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.13)'; ctx.beginPath(); ctx.arc(X - hr * .2, Y - hr * .28, hr * .55, 0, 7); ctx.fill();
+        [-1, 1].forEach(function (kk) {
+          var ex = X + hx * S * .2 - hy * kk * S * .3, ey = Y + hy * S * .2 + hx * kk * S * .3;
+          ctx.fillStyle = '#fff'; ctx.strokeStyle = '#10202a'; ctx.lineWidth = Math.max(1, S * .07); ctx.beginPath(); ctx.arc(ex, ey, S * .26, 0, 7); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#10202a'; ctx.beginPath(); ctx.arc(ex + hx * S * .08, ey + hy * S * .08, S * .13, 0, 7); ctx.fill();
+        });
+        ctx.fillStyle = '#ff8a4d'; ctx.beginPath(); ctx.arc(X + hx * S * .5, Y + hy * S * .5, S * .09, 0, 7); ctx.fill();
+      }
+      function turn(d) {
+        if (state !== 'run') return;
+        var last = queue.length ? queue[queue.length - 1] : dir;
+        if (d !== last && d !== OPP[last] && queue.length < 3) queue.push(d);
+      }
+      function openS() {if (state === 'run') pause(); ovS.hidden = false;}
+      function closeS() {ovS.hidden = true;}
+      function route() {
+        var h = location.hash, g = h === '#snake', l = h === '#ladders', ld = h === '#ludo', st = h.indexOf('#set-') === 0;
+        home.hidden = g || l || ld || st; game.hidden = !g; lad.hidden = !l;
+        document.getElementById('ludo').hidden = !ld; document.getElementById('gset').hidden = !st;
+        if (st) GS.render(h.slice(5));
+        if (g) fit(); else if (state === 'run') pause();
+      }
+
+      go.addEventListener('click', function () {state === 'pause' ? pause() : start()});
+      document.getElementById('pz').addEventListener('click', function () {this.blur(); pause()});
+      document.getElementById('closeS').addEventListener('click', closeS);
+      seg.addEventListener('click', function (e) {var b = e.target.closest('button'); if (b) {b.blur(); setMode(b.dataset.m)} });
+      snd.addEventListener('click', function () {cfg.sound = !cfg.sound; saveCfg(); syncUI(); sfx.on(); snd.blur()});
+      document.addEventListener('keydown', function (e) {
+        if (game.hidden) return;
+        if (!ovS.hidden) {if (e.key === 'Escape') closeS(); return;}
+        var m = {ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R', w: 'U', s: 'D', a: 'L', d: 'R', W: 'U', S: 'D', A: 'L', D: 'R'}[e.key];
+        if (m) {e.preventDefault(); turn(m)}
+        else if (e.key === ' ') {
+          e.preventDefault();
+          if (state === 'run' || state === 'pause') pause(); else if (document.activeElement !== go) start();
+        }
+      });
+      document.querySelectorAll('.pad button').forEach(function (b) {
+        b.addEventListener('click', function () {turn(b.dataset.d)});
+      });
+      var tx, ty;
+      document.addEventListener('touchstart', function (e) {tx = e.touches[0].clientX; ty = e.touches[0].clientY}, {passive: true});
+      document.addEventListener('touchend', function (e) {
+        if (tx == null) return;
+        var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+        turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : (dy > 0 ? 'D' : 'U'));
+      }, {passive: true});
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () {draw()});
+      window.addEventListener('hashchange', route);
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(stage); else window.addEventListener('resize', fit);
+
+      (function raf() {if (state === 'run' && !game.hidden) draw(); requestAnimationFrame(raf)})();
+      buildWalls(); loadBest(); syncUI(); reset(); showIntro(); route();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    })();
+  </script>
+  <script>
+    (function () {
+      var GL = GS.get('ladders'), SN = {}, LD = {}, CC = [GL.c0, GL.c1, GL.c2, GL.c3, GL.c4];
+      GL.snakes.forEach(function (x) {SN[x.a] = x.b}); GL.ladders.forEach(function (x) {LD[x.a] = x.b});
+      (function () {var el = document.getElementById('ladders'), r = GS.raw('ladders'); el.style.setProperty('--bs', GL.scale / 100); el.style.setProperty('--frame', GL.frame)})();
+      var HINT = 'السلم بيطلّعك والثعبان بينزّلك. لازم توصل 100 برقم مظبوط، ولو الزهرتين طلعوا نفس الرقم بتاخد دور تاني. دوس على الزهر عشان ترميه.';
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var cfg = {sound: true, dbl: true, mode: 'cpu', n0: '', n1: ''};
+      cfg.sound = GL.sound; cfg.dbl = GL.dbl; cfg.mode = GL.mode; cfg.n0 = GL.n0; cfg.n1 = GL.n1;
+      if (cfg.mode !== 'cpu' && cfg.mode !== '2p') cfg.mode = 'cpu';
+      function save() {try {localStorage.setItem('snl-cfg', JSON.stringify(cfg))} catch (e) { } }
+
+      var grid = document.getElementById('l_grid'), svg = document.getElementById('l_svg'), dl = document.getElementById('l_dl'), board = document.getElementById('l_board');
+      var d1 = document.getElementById('l_d1'), d2 = document.getElementById('l_d2'), toast = document.getElementById('l_toast'), res = document.getElementById('l_res');
+      function showResult(i, a, b) {
+        res.style.setProperty('--rc', COLS[i]); res.className = 'res' + (a === b ? ' dbl' : '');
+        res.innerHTML = '<i class="rd"></i><span class="mf">' + faceSVG(a) + '</span><span class="mf">' + faceSVG(b) + '</span><b>' + (a + b) + '</b>';
+      }
+      var winEl = document.getElementById('l_win'), winT = document.getElementById('l_winT'), modal = document.getElementById('l_modal');
+      var NP = cfg.mode === 'cpu' ? 2 : Math.min(4, Math.max(2, +GL.n || 2)), COLS = ['var(--me)', 'var(--cpu)', '#2e9e4f', '#a45ed6'], P = [0, 0, 0, 0].slice(0, NP), turn = 0, over = false, token = 0, curAnims = [], toastTimer = 0, W = 100, H = 100, u = 1;
+
+      function mode() {return cfg.mode}
+      function names() {if (cfg.mode === 'cpu') return ['إنت', 'الكمبيوتر']; var a = []; for (var q = 0; q < NP; q++)a.push('اللاعب ' + (q + 1)); return a}
+      function me(i) {return cfg.mode === 'cpu' && i === 0}
+      function vb(i, a, b) {return me(i) ? a : b}
+      function isCpu(i) {return cfg.mode === 'cpu' && i === 1}
+      function pos(n) {var r = Math.floor((n - 1) / 10), c = (n - 1) % 10; if (r % 2) c = 9 - c; return [c * 10 + 5, (9 - r) * 10 + 5]}
+      function P2(n) {var p = pos(n); return [p[0] * W / 100, p[1] * H / 100]}
+      function sleep(ms) {return new Promise(function (r) {setTimeout(function w() {window.GPAUSE ? setTimeout(w, 120) : r()}, ms)})}
+      function rnd(a, b) {return a + Math.random() * (b - a)}
+
+      /* ---------- messages (toast on the board) ---------- */
+      function say(t, persist) {
+        clearTimeout(toastTimer);
+        if (!t) {toast.classList.remove('show'); return }
+        var low = P.some(function (p0) {return pos(Math.max(p0, 1))[1] > 62});
+        toast.className = 'toast' + (low ? ' top' : '') + ' show'; toast.textContent = t;
+        if (!persist) toastTimer = setTimeout(function () {toast.classList.remove('show')}, 3000);
+      }
+
+      /* ---------- sounds (synthesized, no files) ---------- */
+      var AC = null;
+      function ac() {
+        if (!cfg.sound) return null;
+        if (!AC) {try {AC = new (window.AudioContext || window.webkitAudioContext)()} catch (e) {return null} }
+        if (AC.state === 'suspended') AC.resume();
+        return AC;
+      }
+      function tone(f, d, type, vol, when, to) {
+        var c = ac(); if (!c) return; var t = c.currentTime + (when || 0), o = c.createOscillator(), g = c.createGain();
+        o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
+        g.gain.setValueAtTime(vol || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+        o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02);
+      }
+      function noise(d, vol, when, freq) {
+        var c = ac(); if (!c) return; var n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0);
+        for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1;
+        var s = c.createBufferSource(); s.buffer = b; var f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq || 1800;
+        var g = c.createGain(), t = c.currentTime + (when || 0); g.gain.setValueAtTime(vol || .2, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+        s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+      }
+      var SFX = {
+        roll: function () {for (var i = 0; i < 9; i++) noise(.05, .3, i * .1, 1200 + Math.random() * 1800)},
+        land: function () {noise(.07, .35, 0, 800); tone(170, .09, 'triangle', .22)},
+        step: function () {tone(520, .06, 'square', .05)},
+        ladder: function () {[392, 494, 587, 784].forEach(function (f, i) {tone(f, .16, 'triangle', .18, i * .1)})},
+        snake: function () {tone(520, .75, 'sawtooth', .13, 0, 90)},
+        dbl: function () {tone(880, .12, 'sine', .18); tone(1175, .2, 'sine', .18, .12)},
+        bad: function () {tone(150, .25, 'square', .1)},
+        win: function () {[523, 659, 784, 1047, 784, 1047].forEach(function (f, i) {tone(f, .22, 'triangle', .2, i * .14)})}
+      };
+      function sfx(n) {if (cfg.sound) SFX[n]()}
+      document.addEventListener('pointerdown', function () {if (cfg.sound) ac()});
+
+      /* ---------- board ---------- */
+      var h = '';
+      for (var rr = 9; rr >= 0; rr--) {
+        for (var v = 0; v < 10; v++) {
+          var n = rr % 2 ? rr * 10 + 10 - v : rr * 10 + v + 1;
+          h += '<div class="cell" style="background:' + CC[(v * 2 + (9 - rr) * 3) % 5] + '">' + n + (n === 100 ? ' 🏁' : '') + '</div>';
+        }
+      }
+      grid.innerHTML = h;
+
+      function drawBoard() {
+        var s = '';
+        s += GS.art(GL, W, H, u);
+        for (var q = 0; q < NP; q++) s += '<g id="t' + q + '" class="tok"><circle r="' + (2.8 * u) + '" fill="' + COLS[q] + '" stroke="#1d3445" stroke-width="' + (.7 * u) + '"/></g>';
+        svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+        svg.innerHTML = s;
+      }
+      function fit() {
+        var w = board.clientWidth, hh = board.clientHeight; if (!w || !hh) return;
+        W = w; H = hh; u = Math.min(W, H) / 100;
+        board.style.setProperty('--s', '32px');
+        drawBoard(); render();
+      }
+
+      var PIPS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
+      function faceSVG(v) {var s = '<svg viewBox="0 0 30 30" aria-hidden="true">'; (PIPS[v] || []).forEach(function (k) {var c = (k - 1) % 3, r = Math.floor((k - 1) / 3); s += '<circle cx="' + (7.5 + c * 7.5) + '" cy="' + (7.5 + r * 7.5) + '" r="3.2" fill="#1d3445"/>'}); return s + '</svg>'}
+      function setFace(el, v) {el.setAttribute('data-v', v); el.innerHTML = faceSVG(v)}
+      function place(el, l, t, rot) {el.style.left = l + '%'; el.style.top = t + '%'; el.style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)'}
+      setFace(d1, 3); setFace(d2, 4);
+
+      function render(slow) {
+        var N = names();
+        for (var i = 0; i < NP; i++) {
+          var p = P2(Math.max(P[i], 1)), grp = P.map(function (v, j) {return v === P[i] ? j : -1}).filter(function (j) {return j >= 0}), x = p[0] + (grp.length > 1 ? (grp.indexOf(i) - (grp.length - 1) / 2) * 2.2 * u : 0), tk = document.getElementById('t' + i);
+          if (tk) {tk.setAttribute('class', 'tok' + (slow === i ? ' slow' : '')); tk.style.transform = 'translate(' + x + 'px,' + p[1] + 'px)';}
+        }
+        document.getElementById('l_n').textContent = N[turn];
+        document.getElementById('l_p').textContent = P[turn] === 0 ? 'على البداية' : 'خانة ' + P[turn];
+        document.getElementById('l_dot').style.background = COLS[turn];
+      }
+
+      function readyT() {
+        var c = [50, 26, 74];
+        for (var k = 0; k < c.length; k++) {
+          var ok = true;
+          for (var i = 0; i < NP; i++) {var p = pos(Math.max(P[i], 1)); if (p[0] > 34 && p[0] < 66 && Math.abs(p[1] - c[k]) < 9) ok = false}
+          if (ok) return c[k];
+        }
+        return 50;
+      }
+      function showReady() {
+        var t = readyT(), can = !over && !isCpu(turn);
+        place(d1, 46, t, -6); place(d2, 54, t, 8);
+        [d1, d2].forEach(function (el) {el.classList.toggle('off', !can); el.setAttribute('aria-disabled', !can); el.tabIndex = can ? 0 : -1; el.classList.add('ready')});
+        dl.classList.remove('away');
+      }
+      function lockDice() {[d1, d2].forEach(function (el) {el.classList.add('off'); el.setAttribute('aria-disabled', true); el.tabIndex = -1; el.classList.remove('ready')})}
+
+      function throwDie(el, e, ms) {
+        var fromL = Math.random() < .5 ? -14 : 114, fromT = rnd(10, 90);
+        place(el, e.l, e.t, e.rot);
+        function tf(rot, sc) {return 'translate(-50%,-50%) rotate(' + rot + 'deg) scale(' + sc + ')'}
+        var a = el.animate([
+          {left: fromL + '%', top: fromT + '%', transform: tf(0, 1.4)},
+          {left: ((fromL + e.l) / 2) + '%', top: (Math.min(fromT, e.t) - 10) + '%', transform: tf(380, 1.2), offset: .5},
+          {left: e.l + '%', top: e.t + '%', transform: tf(e.rot + 720, 1)}
+        ], {duration: ms, easing: 'cubic-bezier(.25,.75,.4,1)'});
+        curAnims.push(a);
+        return new Promise(function (r) {a.onfinish = r; a.oncancel = r});
+      }
+      async function rollDice() {
+        var a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6);
+        var ends = [{l: rnd(34, 46), t: rnd(34, 66), rot: rnd(-40, 40)}, {l: rnd(54, 66), t: rnd(34, 66), rot: rnd(-40, 40)}];
+        dl.classList.remove('away'); curAnims = [];
+        var ms = reduce ? 1 : 950;
+        sfx('roll');
+        var timer = setInterval(function () {setFace(d1, 1 + Math.floor(Math.random() * 6)); setFace(d2, 1 + Math.floor(Math.random() * 6))}, 80);
+        await Promise.all([throwDie(d1, ends[0], ms), throwDie(d2, ends[1], ms + 120)]);
+        clearInterval(timer); setFace(d1, a); setFace(d2, b); sfx('land'); return [a, b];
+      }
+
+      async function play(i) {
+        if (window.GPAUSE) {var m0 = token; setTimeout(function () {if (m0 === token && !over) play(i)}, 200); return }
+        var my = token, N = names();
+        lockDice(); say(''); res.innerHTML = '';
+        var ab = await rollDice(); if (my !== token) return;
+        var r = ab[0] + ab[1], dbl = ab[0] === ab[1] && cfg.dbl; showResult(i, ab[0], ab[1]);
+        if (dbl) setTimeout(function () {if (my === token) sfx('dbl')}, 250);
+        await sleep(750); if (my !== token) return;
+        dl.classList.add('away'); await sleep(350); if (my !== token) return;
+        if (P[i] + r > 100) {
+          sfx('bad'); say(N[i] + (me(i) ? ' محتاج رقم مظبوط عشان توصل 100.' : ' محتاج رقم مظبوط عشان يوصل 100.'));
+          await sleep(600); if (my !== token) return;
+        } else {
+          for (var k = 0; k < r; k++) {P[i]++; render(); sfx('step'); await sleep(200); if (my !== token) return }
+          var to = SN[P[i]] || LD[P[i]];
+          if (to) {
+            var from = P[i], isS = !!SN[from];
+            say(N[i] + (isS ? vb(i, ' وقعت في ثعبان! نزلت من ', ' وقع في ثعبان! نزل من ') : vb(i, ' لقيت سلم! طلعت من ', ' لقى سلم! طلع من ')) + from + ' لـ ' + to);
+            sfx(isS ? 'snake' : 'ladder');
+            await sleep(350); if (my !== token) return;
+            P[i] = to; render(i); await sleep(1000); if (my !== token) return;
+            render();
+          }
+        }
+        if (P[i] === 100) {
+          over = true; render(); sfx('win');
+          winT.textContent = me(i) ? 'مبروك، إنت كسبت!' : N[i] + ' كسب!';
+          winEl.hidden = false; document.getElementById('l_again').focus(); return;
+        }
+        if (!dbl) {turn = (i + 1) % NP}
+        render(); next();
+      }
+      function next() {
+        if (over) return;
+        showReady();
+        if (isCpu(turn)) {var my = token; setTimeout(function () {if (my === token && !over) play(1)}, 1100)}
+      }
+      function reset() {
+        token++; curAnims.forEach(function (a) {try {a.cancel()} catch (e) { } }); curAnims = [];
+        P = [0, 0, 0, 0].slice(0, NP); turn = 0; over = false; winEl.hidden = true;
+        render(); showReady(); res.innerHTML = ''; say(HINT, true);
+      }
+
+      /* ---------- settings ---------- */
+      var swSound = document.getElementById('l_swSound'), swDbl = document.getElementById('l_swDbl');
+      var in0 = document.getElementById('l_in0'), in1 = document.getElementById('l_in1');
+      var mCpu = document.getElementById('l_mCpu'), m2p = document.getElementById('l_m2p');
+      function syncUI() {
+        swSound.setAttribute('aria-checked', cfg.sound); swDbl.setAttribute('aria-checked', cfg.dbl);
+        mCpu.setAttribute('aria-pressed', cfg.mode === 'cpu'); m2p.setAttribute('aria-pressed', cfg.mode === '2p');
+        document.getElementById('l_lb1').style.display = cfg.mode === '2p' ? '' : 'none';
+        document.getElementById('l_l0').textContent = cfg.mode === '2p' ? 'اسم اللاعب الأول' : 'اسمك';
+        in0.value = cfg.n0; in1.value = cfg.n1;
+      }
+      function openSet() {syncUI(); modal.hidden = false; document.getElementById('l_done').focus()}
+      function closeSet() {modal.hidden = true; document.getElementById('l_gear').focus()}
+      document.getElementById('l_close').addEventListener('click', closeSet);
+      document.getElementById('l_done').addEventListener('click', closeSet);
+      modal.addEventListener('click', function (e) {if (e.target === modal) closeSet()});
+      document.addEventListener('keydown', function (e) {if (e.key === 'Escape' && !modal.hidden) closeSet()});
+      swSound.addEventListener('click', function () {cfg.sound = !cfg.sound; save(); syncUI(); if (cfg.sound) sfx('dbl')});
+      swDbl.addEventListener('click', function () {cfg.dbl = !cfg.dbl; save(); syncUI()});
+      function setMode(m) {if (cfg.mode === m) return; cfg.mode = m; save(); syncUI(); reset()}
+      mCpu.addEventListener('click', function () {setMode('cpu')});
+      m2p.addEventListener('click', function () {setMode('2p')});
+      in0.addEventListener('input', function () {cfg.n0 = in0.value.trim(); save(); render()});
+      in1.addEventListener('input', function () {cfg.n1 = in1.value.trim(); save(); render()});
+
+      function onDie() {if (!over && !isCpu(turn) && !d1.classList.contains('off')) play(turn)}
+      function onKey(e) {if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); onDie()} }
+      d1.addEventListener('click', onDie); d2.addEventListener('click', onDie); d1.addEventListener('keydown', onKey); d2.addEventListener('keydown', onKey);
+      document.getElementById('l_again').addEventListener('click', reset);
+      document.getElementById('l_reset').addEventListener('click', reset);
+      reset();
+      fit();
+      GS.pz(document.getElementById('l_pz'), board);
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(board); else window.addEventListener('resize', fit);
+    })();
+  </script>
+  <style>
+    #ludo {
+      --bg1: #dfe9ff;
+      --bg2: #f6f9ff;
+      --ink: #14233f;
+      --muted: #5a6d8f;
+      --card: #ffffff;
+      --accent: #ff8a1f;
+      color-scheme: light;
+      box-sizing: border-box;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    @media (prefers-color-scheme:dark) {
+      #ludo {
+        --bg1: #0b1226;
+        --bg2: #16213f;
+        --ink: #e8eefc;
+        --muted: #8fa3c7;
+        --card: #1b2850;
+        color-scheme: dark
+      }
+    }
+
+    #ludo {
+      margin: 0;
+      color: var(--ink);
+      font-family: 'Tajawal', system-ui, sans-serif;
+      background: radial-gradient(circle at 50% 30%, var(--bg2), var(--bg1))
+    }
+
+    #ludo {
+      height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+      min-height: 380px;
+      padding: 4px 0;
+      display: grid;
+      gap: 4px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr)
+    }
+
+    #ludo .top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 8px
+    }
+
+    #ludo h1 {
+      font-family: 'Lalezar', 'Tajawal', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.3rem, 4.6vmin, 2.1rem);
+      line-height: 1.1;
+      margin: 0;
+      margin-inline-end: auto
+    }
+
+    #ludo .chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 3px 14px 3px 10px;
+      min-width: 0
+    }
+
+    #ludo .chip i {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 0, 0, .35);
+      flex: none;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2)
+    }
+
+    #ludo .chip b {
+      display: block;
+      font-size: clamp(.9rem, 2.6vmin, 1.05rem);
+      line-height: 1.2;
+      white-space: nowrap
+    }
+
+    #ludo .chip span {
+      font-size: .78rem;
+      color: var(--muted);
+      line-height: 1.1
+    }
+
+    #ludo button {
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--bg2);
+      background: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      padding: 10px 22px;
+      font-size: 1.05rem
+    }
+
+    #ludo button:focus-visible,
+    #ludo .die:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px
+    }
+
+    #ludo .ib {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      color: var(--ink);
+      font-size: 1.25rem;
+      flex: none;
+      border-radius: 50%
+    }
+
+    #ludo .stage {
+      container-type: size;
+      min-height: 0;
+      display: grid;
+      place-items: center
+    }
+
+    #ludo .board {
+      position: relative;
+      width: min(100cqw, 100cqh);
+      height: min(100cqw, 100cqh);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 0 0 3px var(--ink), 0 10px 30px rgba(0, 0, 0, .35);
+      background: #fff;
+      container-type: size
+    }
+
+    @media (min-aspect-ratio:1/1) {
+      #ludo {
+        grid-template-columns: minmax(0, 1fr) 160px;
+        grid-template-rows: minmax(0, 1fr);
+        padding: 6px
+      }
+
+      #ludo .stage {
+        grid-column: 1;
+        grid-row: 1
+      }
+
+      #ludo .top {
+        grid-column: 2;
+        grid-row: 1;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 10px;
+        padding: 10px
+      }
+
+      #ludo h1 {
+        margin: 0;
+        text-align: center
+      }
+
+      #ludo .ib {
+        width: 100%;
+        border-radius: 10px;
+        height: 42px
+      }
+    }
+
+    #ludo svg.bd {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block
+    }
+
+    #ludo .tk {
+      transition: transform .17s linear
+    }
+
+    #ludo .tk .in {
+      transition: transform .17s
+    }
+
+    #ludo .tk .ring {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    #ludo .tk.can {
+      cursor: pointer
+    }
+
+    #ludo .tk.can .ring {
+      opacity: 1;
+      animation: rp .8s ease-in-out infinite
+    }
+
+    #ludo .tk.can .pw {
+      animation: hop .6s ease-in-out infinite
+    }
+
+    @keyframes rp {
+
+      0%,
+      100% {
+        stroke-opacity: 1
+      }
+
+      50% {
+        stroke-opacity: .2
+      }
+    }
+
+    @keyframes hop {
+
+      0%,
+      100% {
+        transform: translateY(0)
+      }
+
+      50% {
+        transform: translateY(-.14px)
+      }
+    }
+
+    #ludo .yh {
+      opacity: 0;
+      fill: none;
+      stroke: #fff;
+      stroke-width: .14
+    }
+
+    #ludo .yh.act {
+      opacity: .95;
+      animation: glow 1.1s ease-in-out infinite
+    }
+
+    @keyframes glow {
+      50% {
+        opacity: .35
+      }
+    }
+
+    #ludo .die {
+      position: absolute;
+      width: var(--ds, 32px);
+      height: var(--ds, 32px);
+      left: 20%;
+      top: 20%;
+      transform: translate(-50%, -50%);
+      border-radius: 22%;
+      background: linear-gradient(145deg, #fff, #dfe6ee);
+      border: 2px solid var(--dc, #14233f);
+      box-shadow: 0 3px 0 rgba(0, 0, 0, .3), 0 6px 12px rgba(0, 0, 0, .3);
+      transition: left .45s ease, top .45s ease, opacity .2s;
+      cursor: default
+    }
+
+    #ludo .die svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%
+    }
+
+    #ludo .die.ready {
+      cursor: pointer;
+      animation: pulse 1s ease-in-out infinite
+    }
+
+    #ludo .die.rolling {
+      animation: tumble .7s ease-in-out
+    }
+
+    @keyframes pulse {
+      50% {
+        scale: 1.14
+      }
+    }
+
+    @keyframes tumble {
+      0% {
+        rotate: 0deg;
+        scale: 1
+      }
+
+      40% {
+        rotate: 280deg;
+        scale: 1.3
+      }
+
+      100% {
+        rotate: 720deg;
+        scale: 1
+      }
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      #ludo .die.ready,
+      #ludo .die.rolling,
+      #ludo .tk.can .pw,
+      #ludo .tk.can .ring,
+      #ludo .yh.act {
+        animation: none
+      }
+
+      #ludo .tk,
+      #ludo .tk .in {
+        transition: none
+      }
+    }
+
+    #ludo .toast {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 70%;
+      padding: 7px 14px;
+      border-radius: 12px;
+      background: rgba(20, 35, 63, .94);
+      color: #fff;
+      text-align: center;
+      font-weight: 700;
+      font-size: clamp(.8rem, 2.8cqw, 1rem);
+      line-height: 1.5;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s
+    }
+
+    #ludo .toast.show {
+      opacity: 1
+    }
+
+    #ludo .win {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: rgba(10, 18, 38, .82);
+      color: #fff;
+      text-align: center;
+      padding: 20px
+    }
+
+    #ludo .win[hidden] {
+      display: none
+    }
+
+    #ludo .win h2 {
+      font-family: 'Lalezar', sans-serif;
+      font-weight: 400;
+      font-size: clamp(1.8rem, 10cqw, 3rem);
+      margin: 0
+    }
+
+    #ludo .win button {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #1a1000
+    }
+
+    #ludo .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: rgba(0, 0, 0, .55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px
+    }
+
+    #ludo .modal[hidden] {
+      display: none
+    }
+
+    #ludo .sheet {
+      width: 100%;
+      max-width: 400px;
+      max-height: 100%;
+      overflow: auto;
+      background: var(--bg2);
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    #ludo .sh {
+      display: flex;
+      align-items: center;
+      justify-content: space-between
+    }
+
+    #ludo .sh h2 {
+      font-family: 'Lalezar', sans-serif;
+      font-weight: 400;
+      font-size: 1.6rem;
+      margin: 0
+    }
+
+    #ludo .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 700
+    }
+
+    #ludo .seg {
+      display: flex;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      overflow: hidden
+    }
+
+    #ludo .seg button {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      padding: 6px 12px;
+      font-size: .95rem
+    }
+
+    #ludo .seg button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--bg2)
+    }
+
+    #ludo .sw {
+      width: 54px;
+      height: 30px;
+      padding: 0;
+      border-radius: 15px;
+      background: var(--muted);
+      position: relative;
+      flex: none
+    }
+
+    #ludo .sw::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      inset-inline-start: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg2);
+      transition: inset-inline-start .15s
+    }
+
+    #ludo .sw[aria-checked="true"] {
+      background: #14a03b
+    }
+
+    #ludo .sw[aria-checked="true"]::after {
+      inset-inline-start: 26px
+    }
+
+    #ludo {
+      overflow: auto
+    }
+
+    #ludo button {
+      box-shadow: none
+    }
+
+    #ludo button:active {
+      transform: none
+    }
+
+    #ludo .seg {
+      gap: 0;
+      flex-wrap: nowrap;
+      justify-content: normal
+    }
+
+    #ludo .board {
+      border: 0
+    }
+
+    #ludo .stage {
+      overflow: auto;
+      place-items: safe center
+    }
+
+    #ludo .board {
+      width: min(100cqw, calc(100cqh*var(--bs, 1)));
+      height: min(100cqw, calc(100cqh*var(--bs, 1)));
+      flex: none
+    }
+
+    #ludo .die.used {
+      opacity: .4
+    }
+  </style>
+  <script>
+
+    (function () {
+      var GL = GS.get('ludo'), lel = document.getElementById('ludo'), lr = GS.raw('ludo'); lel.style.setProperty('--bs', GL.scale / 100);
+      var COLORS = ['red', 'green', 'yellow', 'blue'];
+      var CS = {red: {l: '#ff8585', b: '#e0242a', d: '#9c0b11', n: 'الأحمر'}, green: {l: '#7be28a', b: '#14a03b', d: '#08621f', n: 'الأخضر'}, yellow: {l: '#ffeb85', b: '#ffc400', d: '#bf8c00', n: 'الأصفر'}, blue: {l: '#7fd0ff', b: '#1a8cff', d: '#0a52b0', n: 'الأزرق'}};
+      var START = {red: 0, green: 13, yellow: 26, blue: 39}, SAFE = [0, 13, 26, 39, 8, 21, 34, 47];
+      var PATH = [[1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0], [7, 0], [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [14, 6], [14, 7], [14, 8], [13, 8], [12, 8], [11, 8], [10, 8], [9, 8], [8, 9], [8, 10], [8, 11], [8, 12], [8, 13], [8, 14], [7, 14], [6, 14], [6, 13], [6, 12], [6, 11], [6, 10], [6, 9], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8], [0, 7], [0, 6]];
+      var HOME = {red: [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]], green: [[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]], yellow: [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]], blue: [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]]};
+      var YO = {red: [0, 0], green: [9, 0], yellow: [9, 9], blue: [0, 9]};
+      var SP = [[0, -1.15], [-1.15, 0], [1.15, 0], [0, 1.15]];
+      var FIN = {red: [6.95, 7.5, 0, 1], green: [7.5, 6.95, 1, 0], yellow: [8.05, 7.5, 0, 1], blue: [7.5, 8.05, 1, 0]};
+      var PIPS = {1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9]};
+      var HINT = 'دوس على الزهر عشان ترميه. محتاج 6 عشان تطلّع بيدق. السداسة وأكل بيدق والوصول للنص بيدّوك دور تاني.';
+      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var cfg = {sound: true, mode: 'cpu', n: 4};
+      cfg.sound = GL.sound; cfg.mode = GL.mode; cfg.n = GL.mode === 'cpu' ? 2 : (+GL.n || 4); cfg.dice = +GL.dice;
+      if (cfg.mode !== 'cpu' && cfg.mode !== '2p') cfg.mode = 'cpu';
+      if ([2, 3, 4].indexOf(cfg.n) < 0) cfg.n = 4;
+      function save() {try {localStorage.setItem('ludo-cfg', JSON.stringify(cfg))} catch (e) { } }
+      function $(i) {return document.getElementById(i)}
+      var svg = $('ld_svg'), board = $('ld_board'), die = $('ld_die'), toast = $('ld_toast'), winEl = $('ld_win'), modal = $('ld_modal');
+      var die2 = die.cloneNode(true); die2.id = 'ld_die2'; board.appendChild(die2);
+      function rnd(a, b) {return a + Math.random() * (b - a)}
+      var pend = [], pel = [], bon = false, moved = false;
+      var pl = [], tok = {}, turn = 0, phase = 'roll', roll = 0, gen = 0, over = false, toastT = 0;
+      function sleep(ms) {return new Promise(function (r) {setTimeout(function w() {window.GPAUSE ? setTimeout(w, 120) : r()}, ms)})}
+      function say(t, ms) {clearTimeout(toastT); if (!t) {toast.classList.remove('show'); return } toast.textContent = t; toast.classList.add('show'); toastT = setTimeout(function () {toast.classList.remove('show')}, ms || 2400)}
+
+      /* ---- sounds ---- */
+      var AC = null;
+      function ac() {if (!cfg.sound) return null; if (!AC) {try {AC = new (window.AudioContext || window.webkitAudioContext)()} catch (e) {return null} } if (AC.state === 'suspended') AC.resume(); return AC}
+      function tone(f, d, ty, v, w, to) {var c = ac(); if (!c) return; var t = c.currentTime + (w || 0), o = c.createOscillator(), g = c.createGain(); o.type = ty || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); g.gain.setValueAtTime(v || .15, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .02)}
+      function noise(d, v, w, f) {var c = ac(); if (!c) return; var n = Math.floor(c.sampleRate * d), b = c.createBuffer(1, n, c.sampleRate), x = b.getChannelData(0); for (var i = 0; i < n; i++) x[i] = Math.random() * 2 - 1; var s = c.createBufferSource(); s.buffer = b; var fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f || 1800; var g = c.createGain(), t = c.currentTime + (w || 0); g.gain.setValueAtTime(v || .2, t); g.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(fl); fl.connect(g); g.connect(c.destination); s.start(t)}
+      var SFX = {
+        roll: function () {for (var i = 0; i < 7; i++) noise(.05, .3, i * .095, 1200 + Math.random() * 1800)},
+        land: function () {noise(.07, .35, 0, 800); tone(170, .09, 'triangle', .22)},
+        step: function () {tone(560, .06, 'square', .05)},
+        cap: function () {tone(420, .4, 'sawtooth', .14, 0, 90); noise(.15, .3, 0, 500)},
+        six: function () {tone(880, .12, 'sine', .18); tone(1175, .2, 'sine', .18, .12)},
+        home: function () {[523, 659, 784].forEach(function (f, i) {tone(f, .18, 'triangle', .2, i * .1)})},
+        win: function () {[523, 659, 784, 1047, 784, 1047].forEach(function (f, i) {tone(f, .22, 'triangle', .2, i * .14)})}
+      };
+      function sfx(n) {if (cfg.sound) SFX[n]()}
+      document.addEventListener('pointerdown', function () {if (cfg.sound) ac()});
+
+      /* ---- static board ---- */
+      function star(cx, cy, R, r, fill) {var p = []; for (var i = 0; i < 10; i++) {var a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r : R; p.push((cx + Math.cos(a) * q).toFixed(2) + ',' + (cy + Math.sin(a) * q).toFixed(2))} return '<polygon points="' + p.join(' ') + '" fill="' + fill + '" stroke="rgba(0,0,0,.25)" stroke-width=".02"/>'}
+      function pawn(c) {var q = CS[c]; return '<ellipse cy=".3" rx=".3" ry=".1" fill="#000" opacity=".3"/><path d="M-.27 .28Q-.22-.06 0-.14Q.22-.06 .27 .28Z" fill="url(#g-' + c + ')" stroke="' + q.d + '" stroke-width=".03"/><circle cy="-.2" r=".22" fill="url(#r-' + c + ')" stroke="' + q.d + '" stroke-width=".03"/><circle cx="-.07" cy="-.27" r=".06" fill="#fff" opacity=".8"/>'}
+      function build() {
+        var s = '<defs>';
+        COLORS.forEach(function (c) {
+          var q = CS[c];
+          s += '<linearGradient id="y-' + c + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + q.l + '"/><stop offset=".55" stop-color="' + q.b + '"/><stop offset="1" stop-color="' + q.d + '"/></linearGradient>';
+          s += '<linearGradient id="g-' + c + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + q.l + '"/><stop offset="1" stop-color="' + q.b + '"/></linearGradient>';
+          s += '<radialGradient id="r-' + c + '" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="' + q.l + '"/><stop offset=".6" stop-color="' + q.b + '"/><stop offset="1" stop-color="' + q.d + '"/></radialGradient>';
+        });
+        s += '</defs><rect width="15" height="15" fill="#fff"/>';
+        COLORS.forEach(function (c) {
+          var o = YO[c], q = CS[c], cx = o[0] + 3, cy = o[1] + 3;
+          s += '<rect x="' + o[0] + '" y="' + o[1] + '" width="6" height="6" fill="url(#y-' + c + ')"/>';
+          s += '<g transform="translate(' + cx + ' ' + cy + ') rotate(35)"><rect x="-1.8" y="-1.8" width="3.6" height="3.6" rx=".75" fill="#000" opacity=".18" transform="translate(.07 .1)"/><rect x="-1.8" y="-1.8" width="3.6" height="3.6" rx=".75" fill="#fff"/></g>';
+          SP.forEach(function (d) {s += '<circle cx="' + (cx + d[0]) + '" cy="' + (cy + d[1]) + '" r=".5" fill="' + q.b + '" stroke="' + q.d + '" stroke-width=".06"/><circle cx="' + (cx + d[0]) + '" cy="' + (cy + d[1]) + '" r=".25" fill="#fff" opacity=".9"/>'});
+          s += '<rect class="yh" id="ld_yh-' + c + '" x="' + (o[0] + .12) + '" y="' + (o[1] + .12) + '" width="5.76" height="5.76" rx=".4"/>';
+        });
+        function cell(c, r, f) {return '<rect x="' + c + '" y="' + r + '" width="1" height="1" fill="' + f + '" stroke="#9fb0c2" stroke-width=".035"/>'}
+        PATH.forEach(function (p) {s += cell(p[0], p[1], '#fff')});
+        COLORS.forEach(function (c) {
+          HOME[c].forEach(function (p) {s += cell(p[0], p[1], 'url(#g-' + c + ')')});
+          var st = PATH[START[c]]; s += cell(st[0], st[1], 'url(#g-' + c + ')');
+          var sp = PATH[(START[c] + 8) % 52]; s += star(sp[0] + .5, sp[1] + .5, .36, .15, CS[c].b);
+        });
+        s += '<polygon points="6,6 6,9 7.5,7.5" fill="url(#g-red)"/><polygon points="6,6 9,6 7.5,7.5" fill="url(#g-green)"/><polygon points="9,6 9,9 7.5,7.5" fill="url(#g-yellow)"/><polygon points="6,9 9,9 7.5,7.5" fill="url(#g-blue)"/>';
+        s += '<g fill="#fff" opacity=".9"><polygon points=".3,7.25 .75,7.5 .3,7.75" transform="translate(0 0)"/><polygon points="7.25,.3 7.5,.75 7.75,.3"/><polygon points="14.7,7.25 14.25,7.5 14.7,7.75"/><polygon points="7.25,14.7 7.5,14.25 7.75,14.7"/></g>';
+        s += '<g id="ld_tl"></g>';
+        svg.innerHTML = s;
+      }
+
+      /* ---- game ---- */
+      function newTokens() {
+        var h = '';
+        pl.forEach(function (P) {for (var k = 0; k < 4; k++) h += '<g class="tk" data-c="' + P.c + '" data-k="' + k + '"><g class="in"><g class="pw">' + pawn(P.c) + '<circle class="ring" r=".5" fill="none" stroke="#fff" stroke-width=".08"/><circle r=".55" fill="transparent"/></g></g></g>'});
+        $('ld_tl').innerHTML = h;
+      }
+      function tkEl(c, k) {return svg.querySelector('.tk[data-c="' + c + '"][data-k="' + k + '"]')}
+      function xy(c, p, k) {
+        if (p < 0) {var o = YO[c]; return [o[0] + 3 + SP[k][0], o[1] + 3 + SP[k][1], 0]}
+        if (p <= 50) {var q = PATH[(START[c] + p) % 52]; return [q[0] + .5, q[1] + .5, 0]}
+        if (p <= 55) {var h = HOME[c][p - 51]; return [h[0] + .5, h[1] + .5, 0]}
+        var f = FIN[c]; return [f[0] + (k - 1.5) * .26 * f[2], f[1] + (k - 1.5) * .26 * f[3], 1]
+      }
+      function render() {
+        var map = {}, items = [];
+        pl.forEach(function (P) {tok[P.c].forEach(function (p, k) {var a = xy(P.c, p, k), key = a[2] || p < 0 ? 'u' + P.c + k : a[0] + ',' + a[1]; (map[key] = map[key] || []).push(items.length); items.push({c: P.c, k: k, x: a[0], y: a[1], f: a[2], p: p})})});
+        var OFF = {2: [[-.17, 0], [.17, 0]], 3: [[-.17, .1], [.17, .1], [0, -.14]], 4: [[-.17, -.14], [.17, -.14], [-.17, .14], [.17, .14]]};
+        Object.keys(map).forEach(function (key) {
+          var ids = map[key], n = ids.length;
+          ids.forEach(function (id, j) {var it = items[id]; if (n > 1 && OFF[n]) {it.x += OFF[n][j][0]; it.y += OFF[n][j][1]; it.s = .72} else it.s = it.f ? .62 : 1});
+        });
+        items.forEach(function (it) {var e = tkEl(it.c, it.k); if (!e) return; e.style.transform = 'translate(' + it.x + 'px,' + it.y + 'px)'; e.firstChild.style.transform = 'scale(' + it.s + ')'});
+        COLORS.forEach(function (c) {var y = $('ld_yh-' + c); if (y) y.setAttribute('class', 'yh' + (pl[turn] && pl[turn].c === c && !over ? ' act' : ''))});
+        var P = pl[turn]; if (!P) return;
+        $('ld_dot').style.background = 'linear-gradient(145deg,' + CS[P.c].l + ',' + CS[P.c].b + ')';
+        $('ld_n').textContent = (cfg.mode === 'cpu' && P.c === 'blue') ? 'إنت (' + CS[P.c].n + ')' : CS[P.c].n;
+        $('ld_sub').textContent = P.cpu ? 'كمبيوتر' : 'دوره';
+        var o = YO[P.c], can = phase === 'roll' && !P.cpu && !over;
+        [die, die2].forEach(function (d, j) {
+          if (phase === 'roll') {d.style.left = ((o[0] + 3 + (cfg.dice === 1 ? 0 : (j ? .6 : -.6))) / 15 * 100) + '%'; d.style.top = ((o[1] + 3) / 15 * 100) + '%'; d.style.transform = ''; d.classList.remove('used')}
+          d.style.setProperty('--dc', CS[P.c].d); d.classList.toggle('ready', can); d.setAttribute('aria-disabled', !can); d.tabIndex = can ? 0 : -1;
+        });
+      }
+      function faceSVG(v) {var s = '<svg viewBox="0 0 30 30" aria-hidden="true">'; (PIPS[v] || []).forEach(function (k) {var c = (k - 1) % 3, r = Math.floor((k - 1) / 3); s += '<circle cx="' + (7.5 + c * 7.5) + '" cy="' + (7.5 + r * 7.5) + '" r="3.1" fill="#14233f"/>'}); return s + '</svg>'}
+      function setFace(v, el) {(el || die).innerHTML = faceSVG(v)}
+      function canMove(c, k, r) {var p = tok[c][k]; return p < 0 ? r === 6 : p + r <= 56}
+      function clearCan() {Array.prototype.forEach.call(svg.querySelectorAll('.tk.can'), function (e) {e.classList.remove('can')})}
+
+      function newGame() {
+        gen++; over = false; phase = 'roll'; roll = 0; winEl.hidden = true; clearCan();
+        var set = cfg.n === 2 ? ['green', 'blue'] : cfg.n === 3 ? ['red', 'green', 'blue'] : COLORS;
+        pl = set.map(function (c) {return {c: c, cpu: cfg.mode === 'cpu' && c !== 'blue'}}); tok = {};
+        pl.forEach(function (P) {tok[P.c] = [-1, -1, -1, -1]});
+        turn = pl.length - 1; newTokens(); setFace(3, die); setFace(4, die2); pend = []; pel = []; die2.style.display = cfg.dice === 1 ? 'none' : ''; render(); say(HINT, 6000);
+      }
+      function throwDie(el, e, ms) {
+        var yx = parseFloat(el.style.left), yy = parseFloat(el.style.top);
+        function tf(r, s) {return 'translate(-50%,-50%) rotate(' + r + 'deg) scale(' + s + ')'}
+        el.style.transition = 'none'; el.style.left = e.l + '%'; el.style.top = e.t + '%'; el.style.transform = tf(e.rot, 1);
+        var a = el.animate([{left: yx + '%', top: yy + '%', transform: tf(0, 1)}, {left: ((yx + e.l) / 2) + '%', top: (Math.min(yy, e.t) - 12) + '%', transform: tf(380, 1.35), offset: .5}, {left: e.l + '%', top: e.t + '%', transform: tf(e.rot + 720, 1)}], {duration: ms, easing: 'cubic-bezier(.25,.75,.4,1)'});
+        return new Promise(function (r) {a.onfinish = function () {el.style.transition = ''; r()}; a.oncancel = function () {el.style.transition = ''; r()}});
+      }
+      async function doRoll() {
+        if (window.GPAUSE) {var g0 = gen; setTimeout(function () {if (g0 === gen && !over) doRoll()}, 200); return }
+        var my = gen; if (phase !== 'roll' || over) return; phase = 'busy'; bon = false; moved = false; say('');
+        var ds = cfg.dice === 1 ? [die] : [die, die2];[die, die2].forEach(function (d) {d.classList.remove('ready', 'used')});
+        sfx('roll');
+        var fl = setInterval(function () {ds.forEach(function (d) {setFace(1 + Math.floor(Math.random() * 6), d)})}, 90), ms = reduce ? 60 : 950;
+        await Promise.all(ds.map(function (d, j) {return throwDie(d, {l: ds.length === 1 ? rnd(44, 56) : (j ? rnd(54, 64) : rnd(36, 46)), t: rnd(40, 60), rot: rnd(-40, 40)}, ms + j * 130)}));
+        clearInterval(fl); if (my !== gen) return;
+        var vals = ds.map(function (d) {var v = 1 + Math.floor(Math.random() * 6); setFace(v, d); return v});
+        sfx('land'); pend = vals.slice(); pel = ds.slice(); bon = vals.indexOf(6) >= 0;
+        await sleep(450); if (my !== gen) return;
+        useNext();
+      }
+      async function useNext() {
+        var my = gen, P = pl[turn], mv = [];
+        phase = 'busy';
+        while (pend.length) {
+          roll = pend[0]; mv = []; for (var k = 0; k < 4; k++) if (canMove(P.c, k, roll)) mv.push(k);
+          if (mv.length) break; var ue = pel.shift(); pend.shift(); if (ue) ue.classList.add('used');
+        }
+        if (!pend.length) {
+          if (!moved) {say(P.cpu || cfg.mode === '2p' ? CS[P.c].n + ': مفيش حركة' : 'مفيش حركة متاحة', 1200); await sleep(1100); if (my !== gen) return }
+          nextTurn(bon); return;
+        }
+        if (mv.every(function (k) {return tok[P.c][k] < 0})) mv = [mv[0]];
+        if (P.cpu) {await sleep(450); if (my !== gen) return; move(cpuPick(P.c, mv, roll), roll)}
+        else if (mv.length === 1) {await sleep(250); if (my !== gen) return; move(mv[0], roll)}
+        else {phase = 'pick'; mv.forEach(function (k) {tkEl(P.c, k).classList.add('can')}); render()}
+      }
+      function oppAt(c, idx) {var r = []; pl.forEach(function (O) {if (O.c === c) return; tok[O.c].forEach(function (q, j) {if (q >= 0 && q <= 50 && (START[O.c] + q) % 52 === idx) r.push([O.c, j])})}); return r}
+      function cpuPick(c, mv, r) {
+        var best = mv[0], bs = -1e9;
+        mv.forEach(function (k) {
+          var p = tok[c][k], np = p < 0 ? 0 : p + r, s = Math.random() * 4;
+          if (p < 0) s += 45; if (np === 56) s += 100;
+          if (np <= 50) {var idx = (START[c] + np) % 52; if (SAFE.indexOf(idx) < 0 && oppAt(c, idx).length) s += 90; if (SAFE.indexOf(idx) >= 0) s += 14}
+          if (p >= 0 && p <= 50 && np > 50) s += 30; s += np * .3;
+          if (s > bs) {bs = s; best = k}
+        });
+        return best;
+      }
+      async function move(k, r) {
+        var my = gen, P = pl[turn], c = P.c, bonus = r === 6, cap = null; phase = 'busy'; clearCan();
+        var e = tkEl(c, k); $('ld_tl').appendChild(e);
+        if (r === 6) sfx('six');
+        if (tok[c][k] < 0) {tok[c][k] = 0; render(); sfx('step'); await sleep(260)}
+        else for (var i = 0; i < r; i++) {tok[c][k]++; render(); sfx('step'); await sleep(190); if (my !== gen) return }
+        var p = tok[c][k];
+        if (p <= 50) {var idx = (START[c] + p) % 52; if (SAFE.indexOf(idx) < 0) oppAt(c, idx).forEach(function (o) {tok[o[0]][o[1]] = -1; cap = o[0]})}
+        if (cap) {bonus = true; sfx('cap'); render(); say(CS[c].n + ' أكل بيدق ' + CS[cap] + '!'.replace(CS[cap], ''), 1600); say(CS[c].n + ' أكل بيدق ' + CS[cap].n + '!', 1600); await sleep(800); if (my !== gen) return }
+        if (p === 56) {bonus = true; sfx('home'); say('بيدق وصل للنص!', 1400); await sleep(600); if (my !== gen) return }
+        if (tok[c].every(function (q) {return q === 56})) {over = true; render(); sfx('win'); $('ld_winT').textContent = (cfg.mode === 'cpu' && c === 'blue') ? 'مبروك، إنت كسبت!' : CS[c].n + ' كسب!'; winEl.hidden = false; $('ld_again').focus(); return }
+        bon = bon || bonus; moved = true; var ud = pel.shift(); pend.shift(); if (ud) ud.classList.add('used');
+        if (pend.length) useNext(); else nextTurn(bon);
+      }
+      function nextTurn(bonus) {
+        if (over) return; var my = gen;
+        if (!bonus) turn = (turn + 1) % pl.length; phase = 'roll'; render();
+        if (pl[turn].cpu) setTimeout(function () {if (my === gen && !over) doRoll()}, 900);
+      }
+      svg.addEventListener('click', function (e) {
+        var g = e.target.closest && e.target.closest('.tk'); if (!g || phase !== 'pick' || !g.classList.contains('can')) return;
+        var P = pl[turn]; if (P.cpu || g.getAttribute('data-c') !== P.c) return; move(+g.getAttribute('data-k'), roll);
+      });
+      function onDie() {if (phase === 'roll' && !over && !pl[turn].cpu) doRoll()}
+      [die, die2].forEach(function (d) {d.addEventListener('click', onDie); d.addEventListener('keydown', function (e) {if (e.key === 'Enter' || e.key === ' ') {e.preventDefault(); onDie()} })});
+      function fit() {var w = board.clientWidth; if (w) board.style.setProperty('--ds', Math.round(Math.max(30, w / 15 * 1.05)) + 'px')}
+
+      /* ---- settings ---- */
+      var swS = $('ld_swSound');
+      function syncUI() {
+        swS.setAttribute('aria-checked', cfg.sound);
+        $('ld_mCpu').setAttribute('aria-pressed', cfg.mode === 'cpu'); $('ld_m2p').setAttribute('aria-pressed', cfg.mode === '2p');
+        Array.prototype.forEach.call($('ld_cnt').children, function (b) {b.setAttribute('aria-pressed', +b.dataset.n === cfg.n)});
+      }
+      function openSet() {syncUI(); modal.hidden = false; $('ld_done').focus()}
+      function closeSet() {modal.hidden = true; $('ld_gear').focus()}
+      $('ld_close').addEventListener('click', closeSet); $('ld_done').addEventListener('click', closeSet);
+      modal.addEventListener('click', function (e) {if (e.target === modal) closeSet()});
+      document.addEventListener('keydown', function (e) {if (e.key === 'Escape' && !modal.hidden) closeSet()});
+      swS.addEventListener('click', function () {cfg.sound = !cfg.sound; save(); syncUI(); if (cfg.sound) sfx('six')});
+      $('ld_mCpu').addEventListener('click', function () {if (cfg.mode !== 'cpu') {cfg.mode = 'cpu'; save(); syncUI(); newGame()} });
+      $('ld_m2p').addEventListener('click', function () {if (cfg.mode !== '2p') {cfg.mode = '2p'; save(); syncUI(); newGame()} });
+      Array.prototype.forEach.call($('ld_cnt').children, function (b) {b.addEventListener('click', function () {var n = +b.dataset.n; if (cfg.n !== n) {cfg.n = n; save(); syncUI(); newGame()} })});
+      $('ld_again').addEventListener('click', newGame); $('ld_reset').addEventListener('click', newGame);
+
+      build(); fit(); newGame(); GS.pz($('ld_pz'), board);
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(board); else window.addEventListener('resize', fit);
+    })();
+
+  </script>
+</body>
+
+</html>
