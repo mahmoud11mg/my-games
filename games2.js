@@ -1,6 +1,13 @@
 (function(){var K=window.GK,page=K.page,idx=K.idx,rnd=K.rnd,mix=K.mix,int=K.int;
 function make(id,ico,name,desc,tags,cols,label,opts,rules,init){K.card([id,ico,name,desc,tags]);var P=page(id,cols,[['lv',label,opts]],rules,function(){go()});
-var click,go=function(){P.gb.onclick=null;click=init(P,P.cfg.lv,function(t){P.msg.textContent=t});P.gb.onclick=function(e){var i=idx(P,e);if(i>=0)click(i)}};go()}
+var click,first=true,key='play-'+id,keep=id!=='cups',snd=P.snd,win=P.win;
+var go=function(){var s=null;if(first&&keep)try{s=JSON.parse(localStorage.getItem(key))}catch(e){}first=false;
+if(!s||s.lv!==P.cfg.lv)s={lv:P.cfg.lv,seed:Math.random()*1e9|0,log:[]};
+function save(){if(keep)try{localStorage.setItem(key,JSON.stringify(s))}catch(e){}}
+function fixed(n,f){if(!keep)return f();var r=Math.random,a=n>>>0;Math.random=function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};try{return f()}finally{Math.random=r}}
+P.gb.onclick=null;click=fixed(s.seed,function(){return init(P,P.cfg.lv,function(t){P.msg.textContent=t})});
+P.snd=P.win=function(){};s.log.forEach(function(i,k){fixed(s.seed+k+1,function(){click(i)})});P.snd=snd;P.win=win;save();
+P.gb.onclick=function(e){var i=idx(P,e);if(i<0)return;fixed(s.seed+s.log.length+1,function(){click(i)});s.log.push(i);save()}};go()}
 function lv(a,b,c){return [[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]}
 function txt(P,a){a.forEach(function(v,i){P.c[i].textContent=v})}
 function near(a,b,n){return Math.abs((a/n|0)-(b/n|0))+Math.abs(a%n-b%n)===1}
