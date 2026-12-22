@@ -1,5 +1,5 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,sendPasswordResetEmail,signOut,deleteUser,reauthenticateWithCredential,EmailAuthProvider,GoogleAuthProvider,signInWithPopup,reauthenticateWithPopup} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,doc,setDoc,getDoc,deleteDoc,onSnapshot,collection,query,orderBy,limit,getDocs,increment} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const app=initializeApp({apiKey:"AIzaSyAXkoZisDw0zZyfp28ia8bhym4chErCPEY",authDomain:"my-games-f7395.firebaseapp.com",projectId:"my-games-f7395",storageBucket:"my-games-f7395.firebasestorage.app",messagingSenderId:"211874200731",appId:"1:211874200731:web:a27a1c07b5c7e582695a3e"});
@@ -9,7 +9,8 @@ const A=window.AL,el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.te
 let user=null,me=null,gate=null,stop=null,newName='';
 const get=()=>{try{return JSON.parse(localStorage.getItem('profiles'))||{}}catch(e){return {}}};
 const ref=()=>doc(db,'players3',user.uid);
-const fail=e=>({'auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/email-already-in-use':'الإيميل ده متسجل قبل كده. ادخل بيه','auth/weak-password':'الباسورد لازم ٦ حروف على الأقل','auth/invalid-email':'اكتب إيميل صحيح','auth/network-request-failed':'مفيش إنترنت','permission-denied':'راجع Rules في Firestore'}[e.code]||'حصلت مشكلة: '+e.code);
+const hasPass=()=>user.providerData.some(p=>p.providerId==='password');
+const fail=e=>({'auth/popup-blocked':'المتصفح منع نافذة جوجل. اسمح بالنوافذ المنبثقة','auth/popup-closed-by-user':'قفلت نافذة جوجل','auth/unauthorized-domain':'ضيف الموقع في Authorized domains','auth/operation-not-allowed':'فعّل Google في Firebase','auth/invalid-credential':'الإيميل أو الباسورد غلط','auth/email-already-in-use':'الإيميل ده متسجل قبل كده. ادخل بيه','auth/weak-password':'الباسورد لازم ٦ حروف على الأقل','auth/invalid-email':'اكتب إيميل صحيح','auth/network-request-failed':'مفيش إنترنت','permission-denied':'راجع Rules في Firestore'}[e.code]||'حصلت مشكلة: '+e.code);
 function setName(v){const h=document.getElementById('hname');h.value=v;h.dispatchEvent(new Event('input'));h.dispatchEvent(new Event('change'))}
 const AV=['🦁','🐯','🦊','🐼','🐸','🦅','🐺','🦄','🐙','🤖','👑','⚽'];
 const okName=v=>{v=v.trim().replace(/\s+/g,' ');const k=v.split(' ').length;return k>=3&&k<=4&&v.length<=40?v:''};
@@ -25,6 +26,8 @@ function login(){
   const mail=field(b,'email','الإيميل'),pass=field(b,'password','الباسورد');
   const av=el('div'),pick=picker(av);b.append(av);
   const go=el('button'),swap=el('button'),reset=el('button','نسيت الباسورد'),msg=el('p');b.append(go,swap,reset,msg);
+  const gg=el('button','الدخول بجوجل');gg.type='button';msg.before(gg);
+  gg.onclick=async()=>{newName='';newAv='';try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){msg.textContent=fail(e)}};
   let isNew=true;const mode=()=>{name.hidden=av.hidden=!isNew;go.textContent=isNew?'اعمل حساب':'ادخل';swap.textContent=isNew?'عندي حساب':'حساب جديد';reset.hidden=isNew};mode();
   swap.onclick=()=>{isNew=!isNew;msg.textContent='';mode()};
   go.onclick=async()=>{if(isNew&&!okName(name.value))return msg.textContent=NAMEMSG;newName=isNew?okName(name.value):'';newAv=isNew?pick():'';msg.textContent='لحظة...';
@@ -65,10 +68,10 @@ window.CLOUD={
     const muted=()=>localStorage.getItem('mute')==='1',label=()=>muted()?'🔇 الصوت مقفول':'🔊 الصوت شغّال';
     const snd=btn(label(),()=>{localStorage.setItem('mute',muted()?'0':'1');snd.textContent=label()});
     btn('🧹 ابدأ الألعاب المحفوظة من الأول',()=>{if(!confirm('تمسح الأدوار المحفوظة؟ نقطك مش هتتأثر'))return;Object.keys(localStorage).filter(k=>/^(play-|save-|last-page)/.test(k)&&!/cfg|best/.test(k)).forEach(k=>localStorage.removeItem(k));location.hash='';location.reload()});
-    btn('🔑 غيّر الباسورد',async()=>{try{await sendPasswordResetEmail(auth,user.email);msg.textContent='بعتنالك رابط على الإيميل'}catch(e){msg.textContent=fail(e)}});
+    if(hasPass())btn('🔑 غيّر الباسورد',async()=>{try{await sendPasswordResetEmail(auth,user.email);msg.textContent='بعتنالك رابط على الإيميل'}catch(e){msg.textContent=fail(e)}});
     btn('تسجيل الخروج',()=>{m.bg.remove();signOut(auth)});
-    let pass=null;const del=btn('حذف الحساب',async()=>{if(!me)return;if(!pass){pass=field(b,'password','اكتب الباسورد للتأكيد');del.textContent='أكّد الحذف';msg.textContent='حسابك هيتمسح ومش هتظهر في المتصدرين. اسمك ومستواك هيتحفظوا على إيميلك لو سجلت تاني.';return}
-      try{await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,pass.value));
+    let pass=null;const del=btn('حذف الحساب',async()=>{if(!me)return;const byPass=hasPass();if(!pass){pass=byPass?field(b,'password','اكتب الباسورد للتأكيد'):true;del.textContent='أكّد الحذف';msg.textContent='حسابك هيتمسح ومش هتظهر في المتصدرين. اسمك ومستواك هيتحفظوا على إيميلك لو سجلت تاني.';return}
+      try{await (byPass?reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,pass.value)):reauthenticateWithPopup(user,new GoogleAuthProvider()));
         await setDoc(arch(),{name:me.name,avatar:me.avatar||AV[0],points:me.points,wins:me.wins});
         if(stop){stop();stop=null}await deleteDoc(doc(db,'emails',user.email.toLowerCase()));await deleteDoc(ref());await deleteUser(user);localStorage.removeItem('profiles');localStorage.removeItem('avatar');m.bg.remove()}catch(e){msg.textContent=fail(e)}});
     b.append(msg)}
